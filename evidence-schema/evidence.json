@@ -1,0 +1,31 @@
+
+{
+  "$schema": "https://threat-assistant.android/schemas/v1/evidence.json",
+  "version": "1.0.0",
+  "event_id": "evt-example-001",
+  "timestamp_epoch_ms": 1792944000000,
+  "source": {
+    "type": "manual_entry",
+    "has_sender": false,
+    "sender_value": null
+  },
+  "input_digest_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "extracted_entities": {
+    "urls": [],
+    "phone_numbers": []
+  },
+  "detector_results": [],
+  "policy_evaluation": {
+    "policy_version": "1.0.0",
+    "verdict": "inconclusive",
+    "aggregate_risk_score": 0.0,
+    "primary_reason": "Example evidence only",
+    "requires_review": true
+  },
+  "explanation": {
+    "generator_id": "local-llm-llama3.2-1b",
+    "generator_status": "fallback_template",
+    "summary_text": "",
+    "validated": false
+  }
+}

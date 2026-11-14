@@ -1,0 +1,10 @@
+models/*.pte
+*.pte
+__pycache__/
+*.pyc
+.venv/
+et-env/
+.DS_Store
+models/
+models/
+*.model

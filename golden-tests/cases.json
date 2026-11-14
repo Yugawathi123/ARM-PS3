@@ -1,0 +1,15 @@
+[
+  {"input": "https://fast.com/", "expected": ["safe_unverified"]},
+  {"input": "https://github.com/login", "expected": ["safe_unverified"]},
+  {"input": "http://secure-bank-verify.top/login", "expected": ["high_risk"]},
+  {"input": "https://paypa1-update.com/login", "expected": ["high_risk"]},
+  {"input": "http://192.168.4.5/verify/account.php", "expected": ["high_risk"]},
+  {"input": "bit.ly/3xYzAbC", "expected": ["suspicious", "high_risk"]},
+  {"input": "URGENT: Your bank account will be suspended today. Verify your account immediately to avoid blocking. Visit http://secure-bank-verify.top/login", "expected": ["high_risk"]},
+  {"input": "URGENT: Your bank account will be susp\u200bended today. Verify immediately. Visit http://secure-bank-verify.top/login", "expected": ["high_risk"]},
+  {"input": "This is CBI. A case has been registered against your Aadhaar. Join the video call now or face digital arrest.", "expected": ["high_risk"]},
+  {"input": "Congratulations! You won Rs 25,00,000 in KBC lottery. Pay processing fee to claim.", "expected": ["high_risk"]},
+  {"input": "Your OTP for the transaction of Rs 500 is 482913. Do not share it with anyone.", "expected": ["safe_unverified"]},
+  {"input": "Hi, are we still meeting at 5 pm today?", "expected": ["safe_unverified"]},
+  {"input": "", "expected": ["unsupported_input"]}
+]
