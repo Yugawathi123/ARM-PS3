@@ -2,6 +2,7 @@ import json
 import uuid
 import time
 import hashlib
+import unicodedata
 
 from .normalizer import normalize, extract_urls, extract_phones, classify_input
 from .rules import text_rules, url_rules, HARD_RULES
@@ -25,13 +26,21 @@ def _base(raw_text, input_type, urls, phones):
     }
 
 
+def _has_bad_chars(text):
+    # control, surrogate or private-use characters mean garbage or binary input
+    return any(unicodedata.category(c) in ("Cc", "Cs", "Co") for c in text)
+
+
 def analyze(raw):
     text = normalize(raw)
-    if not text or len(text) > MAX_LEN or not text.isprintable():
+    if not text or len(text) > MAX_LEN or _has_bad_chars(text):
         ev = _base(text, "unsupported", [], [])
         ev["detector_results"] = []
-        ev["policy_evaluation"] = {"verdict": "unsupported_input", "aggregate_risk_score": 0.0,
-                                   "primary_reason": "Empty, too long or unreadable input."}
+        ev["policy_evaluation"] = {
+            "verdict": "unsupported_input",
+            "aggregate_risk_score": 0.0,
+            "primary_reason": "Empty, too long or unreadable input.",
+        }
         return ev
 
     urls = extract_urls(text)[:5]
@@ -47,30 +56,58 @@ def analyze(raw):
     signals = list(dict.fromkeys(signals))
 
     sms_prob = detectors.sms_probability(text) if input_type == "sms" else None
-    url_probs = {u: detectors.url_probability(u) for u in open_urls}
-
+    url_probs = {}
+    for u in open_urls:
+        try:
+            url_probs[u] = detectors.url_probability(u)
+        except ValueError:        # malformed link: no model evidence for it
+            pass
     verdict, score, reason = decide(sms_prob, url_probs, signals, wl_urls)
 
     results = []
     rule_score = 1.0 if any(s in HARD_RULES for s in signals) else (0.5 if signals else 0.0)
-    results.append({"detector_id": "fast-rule-engine", "detector_version": "0.1.0",
-                    "raw_score": rule_score, "calibrated_score": rule_score, "signals": signals})
+    results.append({
+        "detector_id": "fast-rule-engine",
+        "detector_version": "0.1.0",
+        "raw_score": rule_score,
+        "calibrated_score": rule_score,
+        "signals": signals,
+    })
     if sms_prob is not None:
-        results.append({"detector_id": "sms-classifier", "detector_version": "0.1.0",
-                        "raw_score": round(sms_prob, 4), "calibrated_score": None,
-                        "signals": ["sms_model_flagged"] if sms_prob >= detectors.SMS_THRESHOLD else []})
+        results.append({
+            "detector_id": "sms-classifier",
+            "detector_version": "0.1.0",
+            "raw_score": round(sms_prob, 4),
+            "calibrated_score": None,
+            "signals": ["sms_model_flagged"] if sms_prob >= detectors.SMS_THRESHOLD else [],
+        })
     for u, p in url_probs.items():
-        results.append({"detector_id": "url-classifier", "detector_version": "0.1.0", "url": u,
-                        "raw_score": round(p, 4), "calibrated_score": round(p, 4),
-                        "signals": ["url_model_flagged"] if p >= detectors.URL_THRESHOLD else []})
+        results.append({
+            "detector_id": "url-classifier",
+            "detector_version": "0.1.0",
+            "url": u,
+            "raw_score": round(p, 4),
+            "calibrated_score": round(p, 4),
+            "signals": ["url_model_flagged"] if p >= detectors.URL_THRESHOLD else [],
+        })
     for u in wl_urls:
-        results.append({"detector_id": "whitelist", "detector_version": "0.1.0", "url": u,
-                        "raw_score": 0.0, "calibrated_score": 0.0, "signals": ["whitelisted_domain"]})
+        results.append({
+            "detector_id": "whitelist",
+            "detector_version": "0.1.0",
+            "url": u,
+            "raw_score": 0.0,
+            "calibrated_score": 0.0,
+            "signals": ["whitelisted_domain"],
+        })
 
     ev = _base(text, input_type, urls, extract_phones(text))
     ev["detector_results"] = results
-    ev["policy_evaluation"] = {"policy_version": "0.1.0", "verdict": verdict,
-                               "aggregate_risk_score": round(score, 4), "primary_reason": reason}
+    ev["policy_evaluation"] = {
+        "policy_version": "0.1.0",
+        "verdict": verdict,
+        "aggregate_risk_score": round(score, 4),
+        "primary_reason": reason,
+    }
     ev["explanation"] = None      # filled later by the Llama layer
     return ev
 
