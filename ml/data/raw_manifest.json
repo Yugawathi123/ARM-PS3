@@ -1,0 +1,11 @@
+{
+  "note": "ml/data/raw/ is gitignored. These are the exact files the current models were trained on (sha256). scripts/fetch_raw_data.sh downloads them; Tranco changes daily, so a fresh download will NOT match and must be recorded as a new data version.",
+  "files": {
+    "sms_spam_collection.zip": {"sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3", "source": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection", "licence": "CC BY 4.0"},
+    "sms_uci/SMSSpamCollection": {"sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"},
+    "phiusiil.zip": {"sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a", "source": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset", "licence": "CC BY 4.0"},
+    "phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv": {"sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"},
+    "tranco.zip": {"sha256": "4ec943d5b0cb87afb9d9b427c3008797b3109ba930ed15777e2a3b3f6e4179f3", "source": "https://tranco-list.eu/", "licence": "see tranco-list.eu (list id of this snapshot not recorded)"},
+    "tranco.csv": {"sha256": "2019dae9caab1d89c35529925d5502d25884e4e962c81868bd8ec9416e4c2776"}
+  }
+}

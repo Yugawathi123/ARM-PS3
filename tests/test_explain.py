@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from engine.analyze import analyze
-from engine.explain import explain
+from core.analyze import analyze
+from core.explain import explain
 
 ev = analyze("URGENT: Your bank account will be suspended today. Verify at http://secure-bank-verify.top/login")
 
