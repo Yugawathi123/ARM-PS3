@@ -1,0 +1,12 @@
+# ExecuTorch export environment (~/et-env).  Kept separate: it needs a newer torch than training.
+# ExecuTorch itself is installed from source: ~/executorch at commit 3dd7ccd (release 1.4.0),
+#   cd ~/executorch && ./install_executorch.sh
+# That pulls in the matching torch / torchao builds listed here for reference.
+torch==2.13.0
+torchao==0.18.0
+numpy==2.2.6
+safetensors==0.8.0
+sentencepiece==0.2.3
+tiktoken==0.14.0
+huggingface_hub==1.33.0
+transformers==5.0.0rc1

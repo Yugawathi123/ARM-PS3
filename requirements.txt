@@ -1,0 +1,23 @@
+# Training, evaluation and the Python reference engine (core/).  Python 3.10.
+# Install: scripts/setup_env.sh   (creates .venv)
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+joblib==1.6.0
+threadpoolctl==3.8.0
+tldextract==5.4.0
+requests==2.34.2
+requests-file==3.0.1
+idna==3.20
+filelock==4.1.0
+PyYAML==6.0.3
+
+# Optional: desktop Llama stand-in (ml/llm/desktop_demo.py) and Phase 3 model training.
+# The CUDA build is installed from the PyTorch index by setup_env.sh.
+torch==2.7.1
+transformers==5.20.2
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.4.0
+accelerate==1.15.0

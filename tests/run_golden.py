@@ -4,9 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from engine.analyze import analyze
+from core.analyze import analyze
 
-cases = json.load(open(ROOT / "golden-tests/cases.json", encoding="utf-8"))
+cases = json.load(open(ROOT / "shared/golden/cases_v1.json", encoding="utf-8"))
 failed = 0
 for c in cases:
     ev = analyze(c["input"])
