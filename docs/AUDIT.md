@@ -146,6 +146,8 @@ sideload:
 - not seen by Google before
 - bundles native `.so` libraries
 
+**Update 2026-12-03:** the phone is an OPPO A79 5G (CPH2553, ColorOS). The user describes the popup as a phone security message, not a YUGA screen, and has no screenshot. This fits the phone's own scanner, which checks apps installed from outside an app store. Treated as resolved-by-explanation; the Phase 6 fix below still applies.
+
 **What I need from you:**
 1. A screenshot of the popup, or its exact text, and your phone model and Android version.
 2. With the phone connected: `! /mnt/c/Users/yuga/AppData/Local/Android/Sdk/platform-tools/adb.exe shell dumpsys package com.example.myapplication | grep -iE "installer|versionName|firstInstall"`
