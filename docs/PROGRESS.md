@@ -47,10 +47,19 @@ Verified, no behaviour change:
 - Harness: all 70 results identical to the Phase 0 baseline. Python = app, 0 mismatches.
 - `tests/run_golden.py` 13/13, `tests/test_explain.py` 5/5.
 
-Open issue: **Windows Gradle cannot build `android/` from the WSL path.** Direct UNC fails, `pushd` gives
-"Incorrect function" (file locking over the WSL filesystem), and `--project-cache-dir` fails too. A decision is
-needed on where the Android project is built (see the Checkpoint 1 notes in the chat). Until then, keep building
-from `C:\Users\yuga\AndroidStudioProjects\MyApplication`.
+Build location (decided 2026-12-03, option 1): the repo moved to **`C:\Users\yuga\YUGA`**
+(`/mnt/c/Users/yuga/YUGA` in WSL). Windows Gradle cannot lock files on the WSL filesystem, so building
+`android/` from `\\wsl.localhost\...` failed in three different ways.
+- `.venv` is a symlink to `~/.venvs/yuga` (it stays on the fast Linux disk); its scripts were re-pointed.
+- `.gitattributes` pins LF for sources and CRLF for `.bat`. `core.fileMode=false`, because NTFS shows every
+  file as executable.
+- Verified from the new location:
+  - `SKIP_TRAIN=1 scripts/build_all.sh` gives the same asset hashes.
+  - Windows Gradle `:app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL in 43 s.
+    `EngineParityTest` (663 Python goldens) passes.
+  - The harness against this build: 0 Python/app mismatches, and identical to the Phase 0 baseline.
+- The old WSL copy `~/ARM-Cybersecurity-Assistant` and `C:\Users\yuga\AndroidStudioProjects\MyApplication`
+  are left untouched, to be deleted by you once you are happy.
 
 Commands:
 ```bash
@@ -58,8 +67,10 @@ scripts/setup_env.sh                 # Python env
 scripts/fetch_raw_data.sh            # public datasets -> ml/data/raw (hash-checked)
 scripts/build_all.sh                 # prepare, train, export, goldens, copy into android/, tests
 SKIP_TRAIN=1 scripts/build_all.sh    # export + copy + tests only
-YUGA_ANDROID=/mnt/c/Users/yuga/AndroidStudioProjects/MyApplication \
-  .venv/bin/python ml/eval/repro/repro_harness.py   # Python vs the last app build
+.venv/bin/python ml/eval/repro/repro_harness.py   # Python vs the last android/ debug build
+# Android (Windows): open C:\Users\yuga\YUGA\android in Android Studio, or from WSL:
+#   JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
+#   cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
 ```
 
 ## Next: Phase 2, data pipeline (not started)
