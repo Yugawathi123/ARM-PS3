@@ -1,11 +1,84 @@
 {
   "note": "ml/data/raw/ is gitignored. These are the exact files the current models were trained on (sha256). scripts/fetch_raw_data.sh downloads them; Tranco changes daily, so a fresh download will NOT match and must be recorded as a new data version.",
   "files": {
-    "sms_spam_collection.zip": {"sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3", "source": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection", "licence": "CC BY 4.0"},
-    "sms_uci/SMSSpamCollection": {"sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"},
-    "phiusiil.zip": {"sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a", "source": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset", "licence": "CC BY 4.0"},
-    "phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv": {"sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"},
-    "tranco.zip": {"sha256": "4ec943d5b0cb87afb9d9b427c3008797b3109ba930ed15777e2a3b3f6e4179f3", "source": "https://tranco-list.eu/", "licence": "see tranco-list.eu (list id of this snapshot not recorded)"},
-    "tranco.csv": {"sha256": "2019dae9caab1d89c35529925d5502d25884e4e962c81868bd8ec9416e4c2776"}
+    "sms_spam_collection.zip": {
+      "sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+      "source": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "licence": "CC BY 4.0"
+    },
+    "sms_uci/SMSSpamCollection": {
+      "sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"
+    },
+    "phiusiil.zip": {
+      "sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+      "source": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+      "licence": "CC BY 4.0"
+    },
+    "phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv": {
+      "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
+    },
+    "tranco.zip": {
+      "sha256": "4ec943d5b0cb87afb9d9b427c3008797b3109ba930ed15777e2a3b3f6e4179f3",
+      "source": "https://tranco-list.eu/",
+      "licence": "see tranco-list.eu (list id of this snapshot not recorded)"
+    },
+    "tranco.csv": {
+      "sha256": "2019dae9caab1d89c35529925d5502d25884e4e962c81868bd8ec9416e4c2776"
+    },
+    "mishra_soni/Dataset_5971.csv": {
+      "sha256": "649844f1c62a6b27e145eaf17a65f7010c56c390e11a794ea8329993a05ba71e",
+      "source": "https://data.mendeley.com/datasets/f45bkkt8pr/1 (Mishra & Soni 2022, doi:10.17632/f45bkkt8pr.1)",
+      "licence": "CC BY 4.0"
+    },
+    "hf_scamshield/train.jsonl": {
+      "sha256": "418b1d7af29945135284d4293230c75b26c3bccd3dda5382caf730fbc0e49cbf",
+      "source": "https://huggingface.co/datasets/sidzzz07/scamshield-dataset (only Synthetic_Tier_C rows used)",
+      "licence": "MIT"
+    },
+    "hf_scamshield/val.jsonl": {
+      "sha256": "12a8a8dc62de78aeb4881a902bb0e829134f1e6f277ade90b02743134112789f",
+      "source": "same as above",
+      "licence": "MIT"
+    },
+    "hf_scamshield/test.jsonl": {
+      "sha256": "a3a569a69529fe3398445bdd31046bfbcc19755c6b87f1133c8ed6c0134cdd6c",
+      "source": "same as above",
+      "licence": "MIT"
+    },
+    "hf_scam_ham_india_14/scam_ham_india_14_languages.csv": {
+      "sha256": "50b633a3a17be7b8622a99757295a73d78567f27c13d6f7b12935ba4f688d190",
+      "source": "https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages (synthetic)",
+      "licence": "MIT"
+    },
+    "hf_carnageiron/scam_hum_india.csv": {
+      "sha256": "b1d78936cc18c0251d2f865f7ce190e9caccbb0164489624ba7507bc80303901",
+      "source": "https://huggingface.co/datasets/carnageiron/scam-ham-india (real+synthetic mixed)",
+      "licence": "Apache-2.0"
+    },
+    "phishtank/verified_online_20261203.csv.bz2": {
+      "sha256": "4b91760dfe6192288c59d06ae83a7a14acf3163d46d984e45887f60a30608f49",
+      "source": "https://phishtank.org/developer_info.php (verified_online dump)",
+      "licence": "PhishTank terms: free use with attribution"
+    },
+    "openphish/feed_20261203T0112.txt": {
+      "sha256": "1a9f0fbc9d1424f144b0ef48b993f21320ea6bc3c271cf433e8afd5046da97f7",
+      "source": "https://openphish.com/feed.txt (community feed snapshot)",
+      "licence": "OpenPhish community feed terms (non-commercial / academic)"
+    },
+    "sitemaps/deep_urls.jsonl": {
+      "sha256": "c4672854cf5de1ed15c9ca54d2a0968ae46f86c9c7692253268c7e99ecbc0072",
+      "source": "collected 2026-12-03 by ml/data/fetch_sitemap_benign_urls.py (public robots.txt + sitemaps of Tranco top 3000 + Indian official domains)",
+      "licence": "URLs only (facts, no page content)"
+    },
+    "sitemaps/deep_urls_more.jsonl": {
+      "sha256": "0c47c21434957c0d1f3f077a9f64c64bfbd2c2198bf32cb033e42f88b150ff17",
+      "source": "collected 2026-12-03 by ml/data/fetch_sitemap_benign_urls.py (public robots.txt + sitemaps of Tranco top 3000 + Indian official domains)",
+      "licence": "URLs only (facts, no page content)"
+    },
+    "commoncrawl/CC-MAIN-2026-43_deep_urls.jsonl": {
+      "sha256": "4aa76f15ad782d97dd87caa7e9d79168ea2ce449f1f0ee33bd06d0189272ae18",
+      "source": "Common Crawl CDX index CC-MAIN-2026-43 (partial; index returned 503)",
+      "licence": "URLs only (facts, no page content)"
+    }
   }
 }

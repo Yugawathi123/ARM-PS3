@@ -6,7 +6,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=.venv/bin/python
 [[ -f ml/data/raw/sms_uci/SMSSpamCollection && -f ml/data/raw/tranco.csv ]] || { echo "raw data missing: run scripts/fetch_raw_data.sh"; exit 1; }
+$PY tests/test_preprocessing.py
+$PY ml/data/build_messages.py          # Phase 2 dataset (scam vs not-scam), used by Phase 3 training
+$PY ml/data/build_urls.py              # Phase 2 URL dataset with time-based test
 if [[ "${SKIP_TRAIN:-0}" != "1" ]]; then
+  # current (v1) models: still trained on the old UCI/PhiUSIIL pipeline until Phase 3 replaces them
   $PY ml/message_model/prepare_uci.py
   $PY ml/message_model/build_dataset.py
   $PY ml/message_model/train.py

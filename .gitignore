@@ -32,3 +32,6 @@ android/android-assets/
 .idea/
 .DS_Store
 *:Zone.Identifier
+
+# Phase 2 processed URL rows (72 MB): rebuilt from raw by ml/data/build_urls.py
+ml/data/processed/urls.jsonl
