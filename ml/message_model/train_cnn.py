@@ -8,6 +8,7 @@ Run: .venv/bin/python ml/message_model/train_cnn.py
 Then: ml/message_model/calibrate.py
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -25,6 +26,7 @@ OUT = MODELS / "message_v2"
 SPEC = {"name": "yuga-message-charcnn", "version": "2.0.0", "max_len": 320, "map_digits": True, "digit_run_cap": 4,
         "input": "core.normalizer.normalize(text)", "pad_id": 0, "unk_id": 1, "vocab_min_count": 3}
 MODEL_KW = dict(emb=48, c1=128, k1=5, branches=(3, 5, 7), c2=128, dropout=0.3)
+SEED = int(os.environ.get("YUGA_SEED", "42"))   # training seed (default 42); other seeds only to measure variance
 SYNTH_WEIGHT = 0.5      # synthetic/mixed rows count half: they are cleaner than real SMS (data card, known gaps)
 
 
@@ -64,7 +66,7 @@ def main():
         f"test {len(te)} (scam {int(yte.sum())})")
 
     model, best = fit.train(Xtr, ytr, w, Xva, yva, len(spec["vocab"]), MODEL_KW, epochs=20, bs=128, lr=2e-3,
-                            patience=4, log=log)
+                            patience=4, log=log, seed=SEED)
     torch.save({"state_dict": model.state_dict(), "cfg": model.cfg}, OUT / "model.pt")
     save_spec(spec, OUT / "spec.json")
     np.savez(OUT / "logits.npz",

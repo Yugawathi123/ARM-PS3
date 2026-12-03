@@ -23,7 +23,7 @@
     "tag": "mishra_soni",
     "verdict": "SUSPICIOUS",
     "signals": [
-     "ml.message(high)"
+     "ml.message(flag)"
     ],
     "text": "Hi, Mobile no. 8623458765 has added you in their contact list on www.fullonsms.com It s a great place to send free sms to people For more visit fullonsms.com"
    },
@@ -31,7 +31,7 @@
     "tag": "uci",
     "verdict": "SUSPICIOUS",
     "signals": [
-     "ml.message(high)"
+     "ml.message(flag)"
     ],
     "text": "Hi Jon, Pete here, Ive bin 2 Spain recently & hav sum dinero left, Bill said u or ur rents mayb interested in it, I hav 12,000pes, so around £48, tb, James."
    },
@@ -69,25 +69,43 @@
    "scam|row5|combined_signals": 78,
    "scam|row7|nothing_found": 1
   },
-  "seconds": 17.1
+  "seconds": 28.3
  },
  "messages_excluded_spam_slice": {
-  "SUSPICIOUS": 63,
-  "SAFE_UNVERIFIED": 12,
+  "SUSPICIOUS": 62,
+  "SAFE_UNVERIFIED": 13,
   "HIGH_RISK": 2
+ },
+ "test_india_heldout": {
+  "n_scam": 0,
+  "n_not_scam": 9,
+  "recall_caught": null,
+  "recall_high_risk": null,
+  "benign_fpr_any_non_safe": 0.0,
+  "benign_high_risk": 0,
+  "benign_high_risk_rate": 0.0,
+  "verdicts": {
+   "scam": {},
+   "not_scam": {
+    "SAFE_UNVERIFIED": 9
+   }
+  },
+  "false_alarms": [],
+  "missed": [],
+  "note": "real RBI awareness broadcasts (en/hi/ta), held out by topic"
  },
  "probes_phase0": {
   "n_scam": 30,
   "n_not_scam": 40,
   "recall_caught": 1.0,
-  "recall_high_risk": 0.8,
+  "recall_high_risk": 0.76667,
   "benign_fpr_any_non_safe": 0.0,
   "benign_high_risk": 0,
   "benign_high_risk_rate": 0.0,
   "verdicts": {
    "scam": {
-    "HIGH_RISK": 24,
-    "SUSPICIOUS": 6
+    "HIGH_RISK": 23,
+    "SUSPICIOUS": 7
    },
    "not_scam": {
     "SAFE_UNVERIFIED": 40
@@ -162,6 +180,14 @@
    }
   },
   "false_alarms": [
+   {
+    "tag": "homepage",
+    "verdict": "HIGH_RISK",
+    "signals": [
+     "url.feed_hit"
+    ],
+    "text": "https://www.roberthood.net"
+   },
    {
     "tag": "homepage",
     "verdict": "SUSPICIOUS",
@@ -564,7 +590,7 @@
    "deep|phishing|row7|nothing_found": 597
   },
   "sampled": null,
-  "seconds": 134.1
+  "seconds": 115.1
  },
  "acceptance": {
   "messages": {

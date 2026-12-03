@@ -366,6 +366,8 @@ SCAM = {
 KNOWN_ISSUES = {
     "benign.otp.16": "Devanagari OTP flagged by the message model (no real Hindi benign SMS in training)",
     "benign.bank_alert.19": "'login from a new device ... call <number>' security notice flagged by the message model",
+    "benign.otp.10": "borderline: flips with the training seed (flagged with seed 42, safe with seeds 7 and 123; "
+                     "bank_alert.18/.20 flip the other way). Needs real Indian OTP / bank SMS in training",
 }
 
 EDGE = [

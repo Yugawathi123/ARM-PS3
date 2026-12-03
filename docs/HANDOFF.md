@@ -33,13 +33,22 @@ Stale copies, safe for you to delete once you're happy:
 | 6 Android app rewrite (+ Bug 2 fix) | – | |
 | 7 Evaluation + benchmarks | – | |
 
+## CI (GitHub Actions)
+`.github/workflows/tests.yml`: job `fast-tests` (rules, URL, policy; no models) and job `golden` (needs the 7 model
+files: `ml/models/{message,url}_v2/{model.pt,spec.json,calibration.json}` and `artifacts/android/feed.bloom`,
+~2.8 MB, gitignored today). Dry-run on a clean CPU-only checkout: all pass. No secrets needed.
+Waiting for the user: commit the model files or not, repo public/private, OK to push `restructure-v2`.
+
 ## Your to-dos
 1. **Add real messages** (most important; the acceptance metrics can't be measured on Indian SMS without them).
    One JSON line per message, masked, in:
    - `ml/data/indian_scam_seed.jsonl`: real scams
    - `ml/data/indian_benign_seed.jsonl`: real everyday messages (OTPs, bank alerts, deliveries, chats)
 
-   Then run `.venv/bin/python ml/data/build_messages.py`. These rows go to the `test_india` split.
+   Then run `.venv/bin/python ml/data/build_messages.py`. Rows without a `topic` go to `test_india`; rows with a
+   `topic` are split by topic (`HOLDOUT_TOPICS` in build_messages.py). 31 RBI broadcasts (en/hi/ta) are already in
+   (from `SAMPLE_MESSAGES/`, via `ml/data/import_sample_messages.py`). Still missing and most useful: real
+   **OTP / bank-alert / UPI SMS** and real **scam** SMS.
 2. Optional, to free space on C:: compact the WSL disk (stops WSL). In PowerShell as Administrator:
    `wsl --shutdown`, then `diskpart` →
    `select vdisk file="C:\Users\yuga\AppData\Local\wsl\{ece583d2-7cb4-46ea-b53b-b79fc81d4086}\ext4.vhdx"` →

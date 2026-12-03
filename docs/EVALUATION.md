@@ -373,3 +373,41 @@ Acceptance (brief): 0 benign HIGH_RISK, FPR ≤ 2%, recall ≥ 90%.
   Measured on all 294k labelled URLs: critical 253 phishing / 3 benign (was 1,089 / 38); medium 836 phishing /
   35 benign. Medium is still flagged (SUSPICIOUS), so recall does not drop; benign HIGH_RISK does.
   Remaining critical benign: `axosbank.com`, `microsoftonline.cn`, `seoyoutubepro.ru`.
+
+### 5.6 Your real messages (RBI broadcasts, added after checkpoint 4)
+Source: `SAMPLE_MESSAGES/` (kept local), parsed by `ml/data/import_sample_messages.py` into
+`ml/data/indian_benign_seed.jsonl`: **31 unique real messages**, RBI "Kehta Hai" WhatsApp awareness broadcasts in
+English, Hindi and Tamil, 10 topics. All benign; no personal data. They add **no scam examples**.
+
+Split **by topic** (a topic in all its languages is train or test, never both, because the translations carry
+the same content): 22 messages (7 topics) train, 9 messages (digital arrest, nomination, money mule) held out as
+`test_india`. Those 3 were chosen as the hardest topics, so the test is stricter, not easier.
+
+| | before (Phase 4 model) | after retrain |
+|---|---|---|
+| held-out 9, false alarms (engine) | 2/9 (Hindi nomination, Hindi digital arrest) | **0/9** |
+| all 31, false alarms (engine) | 4/31 | 0/31 (22 of them were trained on: not evidence) |
+| real UK/SG test: recall / FPR | 98.8% / 0.54% | 98.8% / 0.54% |
+| Phase 0 scam probes, engine | 30/30 | 30/30 |
+| golden | 299/301, 2 XFAIL | 298/301, 3 XFAIL |
+
+Caveat: 3 held-out Hindi messages still get an ML **flag** band (0.007–0.017); they are SAFE because every link
+in them is an official RBI domain (policy row 4). A similar Hindi message without an official link may still be
+flagged. Also, the URL model scores `rbikehtahai.rbi.org.in` links at 0.96; the allowlist overrides it.
+
+**Seed variance** (the new golden failure `benign.otp.10`): trained with 3 seeds, compared by validation loss only.
+
+| seed | val loss | test recall / FPR | golden benign failing |
+|---|---|---|---|
+| **42 (kept)** | **0.0107** | 98.8% / 0.54% | otp.10, otp.16, bank_alert.19 |
+| 7 | 0.0192 | 97.5% / 0.54% | bank_alert.18, .19, .20 |
+| 123 | 0.0305 | 97.5% / 0.41% | otp.16, bank_alert.18, .19 |
+
+About 3 Indian OTP/bank-alert golden cases sit on the decision edge and which ones flip depends on the seed. The
+cause is that there are still no real Indian OTP / bank-alert SMS in training. `otp.10` is listed as a known issue
+with this explanation; the seed was not chosen by golden results.
+
+**Attribution parity fix**: after this retrain, parity failed on attributions (0.025) although logits matched
+(1e-5). Cause: a hard max-pool tie cut-off (TIE_EPS) that PyTorch and XNNPACK rounded differently at the boundary.
+Replaced by a linear ramp of width 1e-2 (`ml/common/charcnn.py`): attribution difference now 1.1e-4 (tolerance
+1e-3). Verdicts never use attributions.

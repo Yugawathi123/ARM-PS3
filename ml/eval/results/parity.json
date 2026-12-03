@@ -2,9 +2,9 @@
   "message_v2": {
     "n": 200,
     "max_logit_diff": 9.5367431640625e-06,
-    "max_prob_diff": 6.752006969645841e-07,
-    "max_attr_diff": 1.9073486328125e-06,
-    "mean_logit_diff": 2.6097893714904783e-06,
+    "max_prob_diff": 1.5035464542845212e-06,
+    "max_attr_diff": 0.00011469423770904541,
+    "mean_logit_diff": 2.8491765260696413e-06,
     "pass": true,
     "pte": "message_v2.pte"
   },
@@ -12,7 +12,7 @@
     "n": 200,
     "max_logit_diff": 5.7220458984375e-06,
     "max_prob_diff": 3.1254701315930333e-07,
-    "max_attr_diff": 7.152557373046875e-07,
+    "max_attr_diff": 2.664327621459961e-05,
     "mean_logit_diff": 5.836784839630127e-07,
     "pass": true,
     "pte": "url_v2.pte"

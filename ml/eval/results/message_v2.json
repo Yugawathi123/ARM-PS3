@@ -1,33 +1,33 @@
 {
   "model": "yuga-message-charcnn",
   "version": "2.0.0",
-  "temperature": 0.6696696088537955,
+  "temperature": 0.45327203660728166,
   "thresholds": {
-    "flag": 0.016616435721516613,
-    "high": 0.3621173799037934
+    "flag": 0.0006868355558253826,
+    "high": 0.17551097273826602
   },
   "threshold_rule": "lowest threshold with validation benign FPR <= 2.0% (flag) / 0.5% (high), on all and on real-only validation benign",
   "val": {
-    "ece_uncalibrated": 0.00544295887488984,
-    "ece": 0.004104412952690699,
+    "ece_uncalibrated": 0.0062136064190548715,
+    "ece": 0.003382798639070909,
     "flag": {
-      "n": 2027,
+      "n": 2041,
       "positives": 418,
-      "negatives": 1609,
+      "negatives": 1623,
       "tp": 418,
       "fp": 33,
-      "tn": 1576,
+      "tn": 1590,
       "fn": 0,
       "precision": 0.926829268292683,
       "recall": 1.0,
-      "fpr": 0.020509633312616533,
-      "roc_auc": 0.9998855124137255,
-      "pr_auc": 0.9995660089453409,
-      "ece": 0.004104412952690699
+      "fpr": 0.02033271719038817,
+      "roc_auc": 0.9999307207693237,
+      "pr_auc": 0.9997320250219655,
+      "ece": 0.0033827986390709084
     }
   },
   "test": {
-    "ece_uncalibrated": 0.005638233856920053,
+    "ece_uncalibrated": 0.004628690946464856,
     "flag": {
       "n": 816,
       "positives": 80,
@@ -39,24 +39,24 @@
       "precision": 0.9518072289156626,
       "recall": 0.9875,
       "fpr": 0.005434782608695652,
-      "roc_auc": 0.9995414402173912,
-      "pr_auc": 0.9957997908570451,
-      "ece": 0.005272242218400914
+      "roc_auc": 0.999507472826087,
+      "pr_auc": 0.9955977528382366,
+      "ece": 0.005425763953384127
     },
     "high": {
       "n": 816,
       "positives": 80,
       "negatives": 736,
-      "tp": 78,
-      "fp": 3,
-      "tn": 733,
-      "fn": 2,
-      "precision": 0.9629629629629629,
-      "recall": 0.975,
-      "fpr": 0.004076086956521739,
-      "roc_auc": 0.9995414402173912,
-      "pr_auc": 0.9957997908570451,
-      "ece": 0.005272242218400914
+      "tp": 77,
+      "fp": 1,
+      "tn": 735,
+      "fn": 3,
+      "precision": 0.9871794871794872,
+      "recall": 0.9625,
+      "fpr": 0.001358695652173913,
+      "roc_auc": 0.999507472826087,
+      "pr_auc": 0.9955977528382366,
+      "ece": 0.005425763953384127
     },
     "by_source": {
       "mishra_soni": {
@@ -70,9 +70,9 @@
         "precision": 0.9615384615384616,
         "recall": 0.9615384615384616,
         "fpr": 0.01639344262295082,
-        "roc_auc": 0.998108448928121,
-        "pr_auc": 0.995773457311919,
-        "ece": 0.03164897196248426
+        "roc_auc": 0.9974779319041613,
+        "pr_auc": 0.9945419302183227,
+        "ece": 0.04047426810834675
       },
       "uci": {
         "n": 729,
@@ -87,13 +87,13 @@
         "fpr": 0.0044444444444444444,
         "roc_auc": 0.9998079561042523,
         "pr_auc": 0.9975034252432968,
-        "ece": 0.002301691418426781
+        "ece": 0.0013592278652759331
       }
     },
     "excluded_spam_slice": {
       "n": 77,
-      "flagged": 65,
-      "high": 61
+      "flagged": 64,
+      "high": 54
     }
   },
   "probes": {
@@ -101,10 +101,11 @@
     "benign_flagged": [],
     "scam_missed": [
       "msg_scam_04",
+      "msg_scam_05",
       "msg_scam_08",
       "msg_scam_09",
       "msg_scam_11",
-      "msg_scam_12",
+      "msg_scam_15",
       "msg_scam_17",
       "msg_scam_18"
     ],
@@ -122,7 +123,7 @@
       "msg_benign_11": 0.0,
       "msg_benign_12": 0.0,
       "msg_benign_13": 0.0,
-      "msg_benign_14": 0.0001,
+      "msg_benign_14": 0.0,
       "msg_benign_15": 0.0,
       "msg_benign_16": 0.0,
       "msg_benign_17": 0.0,
@@ -143,20 +144,20 @@
       "msg_scam_02": 1.0,
       "msg_scam_03": 1.0,
       "msg_scam_04": 0.0,
-      "msg_scam_05": 0.3932,
+      "msg_scam_05": 0.0006,
       "msg_scam_06": 1.0,
-      "msg_scam_07": 0.9891,
-      "msg_scam_08": 0.0084,
-      "msg_scam_09": 0.0026,
+      "msg_scam_07": 0.9981,
+      "msg_scam_08": 0.0,
+      "msg_scam_09": 0.0,
       "msg_scam_10": 1.0,
       "msg_scam_11": 0.0,
-      "msg_scam_12": 0.0091,
+      "msg_scam_12": 0.002,
       "msg_scam_13": 1.0,
       "msg_scam_14": 1.0,
-      "msg_scam_15": 0.3592,
-      "msg_scam_16": 0.9982,
-      "msg_scam_17": 0.0117,
-      "msg_scam_18": 0.0007,
+      "msg_scam_15": 0.0004,
+      "msg_scam_16": 0.9999,
+      "msg_scam_17": 0.0,
+      "msg_scam_18": 0.0001,
       "msg_scam_19": 1.0,
       "msg_scam_20": 1.0
     }

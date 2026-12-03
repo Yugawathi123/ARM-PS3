@@ -12,6 +12,7 @@ requests-file==3.0.1
 idna==3.20
 filelock==4.1.0
 PyYAML==6.0.3
+jsonschema==4.26.0          # evidence v2 schema check in tests/run_golden_v2.py
 
 # Optional: desktop Llama stand-in (ml/llm/desktop_demo.py) and Phase 3 model training.
 # The CUDA build is installed from the PyTorch index by setup_env.sh.

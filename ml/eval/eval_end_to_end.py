@@ -75,6 +75,14 @@ def main():
     by_exc, *_ = run(E, exc)
     out["messages_excluded_spam_slice"] = dict(by_exc["excluded"])
 
+    # your real Indian messages, held-out topics only (ml/data/build_messages.py HOLDOUT_TOPICS). All benign so far,
+    # so this measures false alarms only. Training-topic rows are NOT evaluated here (the model saw them).
+    india = [(r["label"], r["text"], f"{r.get('topic')}|{r['lang']}") for r in rows if r["split"] == "test_india"]
+    if india:
+        by_i, fp_i, fn_i, _ = run(E, india)
+        out["test_india_heldout"] = {**summarise(by_i, "scam", "not_scam"), "false_alarms": fp_i, "missed": fn_i,
+                                     "note": "real RBI awareness broadcasts (en/hi/ta), held out by topic"}
+
     probes = [json.loads(l) for l in open(ROOT / "ml" / "eval" / "repro" / "cases.jsonl", encoding="utf-8")]
     items = [("scam" if p["label"] in ("scam", "phishing") else "not_scam", p["text"], p["id"]) for p in probes]
     by_p, fp_p, fn_p, _ = run(E, items)
@@ -108,7 +116,9 @@ def main():
                  "phishing_recall_ge_90pct": out["urls_test_time"]["recall_caught"] >= 0.90}}
     RESULTS.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(RESULTS / "end_to_end_v2.json", "w"), indent=1, ensure_ascii=False)
-    for k in ("messages_test", "probes_phase0", "urls_test_time"):
+    for k in ("messages_test", "test_india_heldout", "probes_phase0", "urls_test_time"):
+        if k not in out:
+            continue
         print(k, json.dumps({x: out[k][x] for x in out[k] if x not in ("false_alarms", "missed", "by_row", "by_kind")}))
     for kind, v in out["urls_test_time"]["by_kind"].items():
         print("  urls", kind, json.dumps({x: v[x] for x in v if x != "verdicts"}))

@@ -103,7 +103,14 @@ def rows_user_seed():
                 continue
             yield {"text": r["text"], "label_raw": lab, "source": "user_real_india",
                    "origin": "real" if r.get("real", True) else "synthetic", "lang": r.get("lang", "en"),
-                   "category": r.get("category")}
+                   "category": r.get("category"), "topic": r.get("topic")}
+
+
+# Real Indian messages are scarce, so most are used for training. Rows that carry a `topic` (the same message in
+# several languages) are split BY TOPIC: a topic is all-train or all-test, so the test never holds a translation of
+# a training message. Held-out topics were picked as the hardest ones (they mention arrest, money, accounts), which
+# makes the test stricter, not easier. Rows without a topic stay held out (test_india), as before.
+HOLDOUT_TOPICS = {"digital_arrest", "nomination", "money_mule"}
 
 
 LABEL = {"ham": "not_scam", "smishing": "scam", "spam": "excluded"}
@@ -175,11 +182,14 @@ def main():
         r["split"] = "train" if f < 14 else ("val" if f < 17 else "test")
     eval_groups = {r["group"]: r["split"] for r in real if r["split"] in ("val", "test")}
 
-    # your real Indian examples: all held out (arch §6: test on an Indian set the model never saw)
+    # your real Indian examples: held out by topic (see HOLDOUT_TOPICS); the rest train the model
     for r in rows:
         if r["source"] == "user_real_india":
-            r["split"] = "test_india"
-            eval_groups[r["group"]] = "test_india"
+            if r.get("topic") and r["topic"] not in HOLDOUT_TOPICS:
+                r["split"] = "train"
+            else:
+                r["split"] = "test_india"
+                eval_groups[r["group"]] = "test_india"
 
     # synthetic / mixed: train or val only; drop any near-copy of a held-out real message (leakage)
     leak = Counter()
@@ -208,7 +218,7 @@ def main():
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
     SPLITS.mkdir(parents=True, exist_ok=True)
     fields = ["id", "text", "label", "label_raw", "source", "sources", "origin", "lang", "script", "category",
-              "group", "split"]
+              "topic", "group", "split"]
     with open(DATA_PROCESSED / "messages.jsonl", "w", encoding="utf-8") as f, \
             open(SPLITS / "messages_splits.csv", "w", newline="") as s:
         w = csv.writer(s)
