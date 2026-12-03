@@ -1,0 +1,140 @@
+{
+  "loaded": {
+    "uci": 5574,
+    "mishra_soni": 5971,
+    "hf_scam_ham_india_14": 14000,
+    "hf_scamshield_synthetic": 3720,
+    "hf_carnageiron": 2272,
+    "seed_india_synthetic": 20
+  },
+  "exact_duplicates_removed": 17878,
+  "label_conflicts_dropped": {},
+  "near_duplicate_groups_with_2plus": 1037,
+  "rows_in_near_duplicate_groups": 4309,
+  "synthetic_dropped_as_near_copy_of_heldout": {},
+  "final_rows": 13657,
+  "by_split_label": {
+    "test": {
+      "excluded": 77,
+      "not_scam": 736,
+      "scam": 80
+    },
+    "train": {
+      "excluded": 942,
+      "not_scam": 7391,
+      "scam": 2325
+    },
+    "val": {
+      "excluded": 236,
+      "not_scam": 1452,
+      "scam": 418
+    }
+  },
+  "by_split_origin": {
+    "test": {
+      "mixed": 0,
+      "real": 893,
+      "synthetic": 0
+    },
+    "train": {
+      "mixed": 1721,
+      "real": 4107,
+      "synthetic": 4830
+    },
+    "val": {
+      "mixed": 378,
+      "real": 878,
+      "synthetic": 850
+    }
+  },
+  "by_source_label": {
+    "hf_carnageiron": {
+      "excluded": 784,
+      "not_scam": 1315,
+      "scam": 0
+    },
+    "hf_scam_ham_india_14": {
+      "excluded": 0,
+      "not_scam": 3169,
+      "scam": 2111
+    },
+    "hf_scamshield_synthetic": {
+      "excluded": 0,
+      "not_scam": 126,
+      "scam": 254
+    },
+    "mishra_soni": {
+      "excluded": 138,
+      "not_scam": 460,
+      "scam": 181
+    },
+    "seed_india_synthetic": {
+      "excluded": 0,
+      "not_scam": 10,
+      "scam": 10
+    },
+    "uci": {
+      "excluded": 333,
+      "not_scam": 4499,
+      "scam": 267
+    }
+  },
+  "train_by_script_label": {
+    "arabic": {
+      "excluded": 0,
+      "not_scam": 304,
+      "scam": 186
+    },
+    "bn": {
+      "excluded": 0,
+      "not_scam": 403,
+      "scam": 228
+    },
+    "gu": {
+      "excluded": 0,
+      "not_scam": 288,
+      "scam": 224
+    },
+    "hi": {
+      "excluded": 0,
+      "not_scam": 665,
+      "scam": 541
+    },
+    "kn": {
+      "excluded": 0,
+      "not_scam": 16,
+      "scam": 19
+    },
+    "latin": {
+      "excluded": 942,
+      "not_scam": 5365,
+      "scam": 864
+    },
+    "ml": {
+      "excluded": 0,
+      "not_scam": 18,
+      "scam": 14
+    },
+    "or": {
+      "excluded": 0,
+      "not_scam": 17,
+      "scam": 25
+    },
+    "pa": {
+      "excluded": 0,
+      "not_scam": 285,
+      "scam": 190
+    },
+    "ta": {
+      "excluded": 0,
+      "not_scam": 12,
+      "scam": 16
+    },
+    "te": {
+      "excluded": 0,
+      "not_scam": 18,
+      "scam": 18
+    }
+  },
+  "user_real_india_rows": 0
+}

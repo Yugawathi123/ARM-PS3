@@ -1,0 +1,82 @@
+{
+  "loaded": {
+    "phiusiil": 235795,
+    "phishtank": 42117,
+    "openphish": 300,
+    "tranco_home": 20000,
+    "commoncrawl": 30,
+    "sitemap": 32147
+  },
+  "exact_duplicates_removed": 14631,
+  "label_conflicts_dropped": {
+    "phiusiil": 43,
+    "phishtank vs phiusiil": 4,
+    "phiusiil vs tranco_home": 96,
+    "phishtank vs tranco_home": 5
+  },
+  "older_rows_dropped_on_test_domains": {
+    "phiusiil": 7852,
+    "phishtank": 13484
+  },
+  "final_rows": 294283,
+  "by_split_label": {
+    "test_time": {
+      "benign": 27007,
+      "phishing": 3667
+    },
+    "train": {
+      "benign": 129517,
+      "phishing": 95686
+    },
+    "val": {
+      "benign": 22637,
+      "phishing": 15769
+    }
+  },
+  "by_split_label_kind": {
+    "test_time|benign|deep": 3968,
+    "test_time|benign|homepage": 23039,
+    "test_time|phishing|deep": 1597,
+    "test_time|phishing|homepage": 2070,
+    "train|benign|deep": 19553,
+    "train|benign|homepage": 109964,
+    "train|phishing|deep": 35478,
+    "train|phishing|homepage": 60208,
+    "val|benign|deep": 3583,
+    "val|benign|homepage": 19054,
+    "val|phishing|deep": 5681,
+    "val|phishing|homepage": 10088
+  },
+  "by_split_source": {
+    "test_time|openphish": 297,
+    "test_time|phishtank": 3370,
+    "test_time|phiusiil": 20455,
+    "test_time|sitemap": 3968,
+    "test_time|tranco_home": 2584,
+    "train|commoncrawl": 24,
+    "train|phishtank": 19667,
+    "train|phiusiil": 173517,
+    "train|sitemap": 19529,
+    "train|tranco_home": 12466,
+    "val|commoncrawl": 6,
+    "val|phishtank": 3038,
+    "val|phiusiil": 29581,
+    "val|sitemap": 3577,
+    "val|tranco_home": 2204
+  },
+  "phishing_time_range": {
+    "test_time": [
+      "2026-10-01 00:16:42+00:00",
+      "2026-12-03 01:12:00+00:00"
+    ],
+    "train": [
+      "2013-05-28 15:59:31+00:00",
+      "2026-09-30 10:50:26+00:00"
+    ],
+    "val": [
+      "2016-10-27 05:19:30+00:00",
+      "2026-09-30 09:10:45+00:00"
+    ]
+  },
+  "cutoff": "2026-10-01 00:00:00+00:00"
+}

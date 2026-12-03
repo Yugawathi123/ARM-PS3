@@ -73,4 +73,23 @@ SKIP_TRAIN=1 scripts/build_all.sh    # export + copy + tests only
 #   cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
 ```
 
-## Next: Phase 2, data pipeline (not started)
+## Phase 2: Data pipeline (done, 2026-12-03, CHECKPOINT 2)
+
+- **Messages** (`ml/data/build_messages.py`):
+  - Labels are now **scam / not_scam**. Generic "spam" is excluded and kept only as a slice.
+  - 13,657 rows after removing 17,878 exact duplicates and grouping 1,037 near-duplicate clusters.
+  - Test = real only: 80 scam, 736 not-scam.
+  - Synthetic and mixed sources are train/val only.
+- **URLs** (`ml/data/build_urls.py`):
+  - Time-based test: phishing reported 2026-10-01 → 2026-12-03 (3,667 URLs, 2,733 domains) vs 27,007 benign
+    (3,968 deep).
+  - Split by registrable domain.
+  - 27k real deep benign URLs collected from public sitemaps (`ml/data/fetch_sitemap_benign_urls.py`).
+- **Templates** for your real data: `ml/data/indian_scam_seed.jsonl` and `indian_benign_seed.jsonl`. Their rows
+  go to the held-out `test_india` split.
+- `tests/test_preprocessing.py`: the data pipeline's normalisation is identical to the engine's (510 strings).
+- Data card: `docs/EVALUATION.md`. Raw-file hashes and licences: `ml/data/raw_manifest.json` (17 files).
+- **Open:** there is no real Indian message data yet, so the acceptance metrics can't be measured on Indian SMS
+  until the seed files are filled.
+
+## Next: Phase 3, train, calibrate and export detectors (waiting for OK at checkpoint 2)
