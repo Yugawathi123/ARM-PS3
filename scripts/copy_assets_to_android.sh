@@ -7,8 +7,8 @@ cd "$(dirname "$0")/.."
 SRC=artifacts/android
 APP=android/app/src/main/assets
 TESTDIR=android/android-assets            # read by EngineParityTest (app/../android-assets)
-SHIP=(sms_model.bin url_model.json whitelist_domains.txt public_suffixes.txt)
-GOLD=(engine_goldens.json sms_goldens.json url_goldens.json message_v2.json url_v2.json)
+SHIP=(sms_model.bin url_model.json whitelist_domains.txt public_suffixes.txt llm_config.json)
+GOLD=(engine_goldens.json sms_goldens.json url_goldens.json message_v2.json url_v2.json llm_fixtures.json)
 PARITY=(artifacts/parity/message_v2_goldens.json artifacts/parity/url_v2_goldens.json)   # Phase 3 Kotlin encoder test
 mkdir -p "$APP" "$TESTDIR"
 for f in "${SHIP[@]}"; do [[ -f $SRC/$f ]] || { echo "missing $SRC/$f - run scripts/build_all.sh first"; exit 1; }; done

@@ -1,0 +1,61 @@
+{
+ "part": "dev",
+ "n": 36,
+ "llm_reasons": false,
+ "android_flow": false,
+ "pte": "llama3_2_1b_8da4w_emb.pte",
+ "revalidated": false,
+ "prompt_version": "2.3.0",
+ "kv_prefix_cache": false,
+ "load_ms": 4949,
+ "static_prefix": null,
+ "json_valid_rate": 1.0,
+ "validated_rate": 0.3889,
+ "status": {
+  "rejected_ungrounded": 22,
+  "validated": 14
+ },
+ "by_verdict": {
+  "SUSPICIOUS": {
+   "rejected_ungrounded": 4,
+   "validated": 5
+  },
+  "HIGH_RISK": {
+   "rejected_ungrounded": 18,
+   "validated": 9
+  }
+ },
+ "latency_pc": {
+  "prefill_ms": {
+   "median": 2702.55,
+   "p95": 3206.2,
+   "max": 4330.9
+  },
+  "decode_ms": {
+   "median": 976.6500000000001,
+   "p95": 1168.6,
+   "max": 1225.2
+  },
+  "total_ms": {
+   "median": 3713.3,
+   "p95": 4253.6,
+   "max": 5416.2
+  },
+  "n_gen": {
+   "median": 24.5,
+   "p95": 30,
+   "max": 31
+  },
+  "n_prefilled": {
+   "median": 469.5,
+   "p95": 554,
+   "max": 568
+  },
+  "decode_tok_s": {
+   "median": 25.15,
+   "p95": 26.1,
+   "max": 26.5
+  }
+ },
+ "note": "latency measured on the development PC (x86 CPU, XNNPACK), not on a phone"
+}

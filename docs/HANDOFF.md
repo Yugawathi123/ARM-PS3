@@ -28,9 +28,8 @@ Stale copies, safe for you to delete once you're happy:
 | 2 Data | ✅ **CHECKPOINT 2** | Messages: scam vs not_scam, 13,657 rows, test = 80 scam / 736 real benign. URLs: time-based test (phishing reported 2026-10-01 → 12-03), 27k real deep benign URLs from sitemaps |
 | 3 Train / calibrate / export detectors | ✅ **CHECKPOINT 3** | YAML rules (20 + 15 checks), message char-CNN (test recall 98.8%, FPR 1.09%), URL char-CNN (time-split recall 69%, FPR 0.17%), brand matcher, feed Bloom, `.pte` parity within 1e-5. `scripts/build_detectors.sh` |
 | 4 Policy + 300 golden cases | ✅ **CHECKPOINT 4** | Policy v2 (7 rows, `policy.yaml`), engine + evidence v2, golden 299/301 (2 documented XFAIL, 0 benign HIGH_RISK). End-to-end: messages recall 98.8% / FPR 0.54%; URLs recall 67.2% / FPR 0.17% (URL recall target not met). Message model retrained with synthetic Indian benign |
-| 5 Llama | ⏳ next, waiting for "go Phase 5" | |
-| 5 Llama 3.2 1B on device (jobs A+B, validator) | – | 8 GB phone → the 1.7 GB 8da4w `.pte` is OK |
-| 6 Android app rewrite (+ Bug 2 fix) | – | |
+| 5 Llama 3.2 1B (jobs A+B, validator) | ✅ **CHECKPOINT 5** | Guided JSON 100% valid; Llama reasons off (22% wrong); headline grounding check → 25/64 Llama headlines shown, rest template. PC latency 1.9 s (KV cache) / 6.7 s median (Android 1.4.0 two-call flow). Kotlin port + parity 296 prompts / 672 validator fixtures. No phone run yet |
+| 6 Android app rewrite (+ Bug 2 fix) | ⏳ next | wire `threat/v2/llm/LlmEngineV2` into the UI; verify context reuse between `generate` calls on a phone (would cut the explanation from 2 prefills to 1) |
 | 7 Evaluation + benchmarks | – | |
 
 ## CI (GitHub Actions)
@@ -76,6 +75,15 @@ scripts/fetch_raw_data.sh                        # re-download raw data (hash-ch
 # Android build + unit tests from WSL (or just use Android Studio on C:\Users\yuga\YUGA\android):
 JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
   cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
+```
+
+## Phase 5 commands
+```bash
+.venv/bin/python tests/test_explain_v2.py                      # validator cases (no model)
+.venv/bin/python ml/llm/make_bundles.py                        # engine -> what Llama sees (artifacts/llm/bundles.jsonl)
+~/et-env/bin/python ml/llm/eval_llama.py --part test [--android-flow|--no-cache]   # needs the .pte
+.venv/bin/python ml/llm/eval_llama.py --part test --revalidate # re-check stored outputs after a validator change
+.venv/bin/python ml/llm/export_llm_assets.py && bash scripts/copy_assets_to_android.sh   # Kotlin config + fixtures
 ```
 
 ## Decisions already made (don't re-ask)

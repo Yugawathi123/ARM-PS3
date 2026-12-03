@@ -24,6 +24,7 @@ from core.url import lists
 from core.url.bloom import Bloom
 from core import entities as ent
 from core import policy_v2
+from core import explain_v2
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = "2.0.0"
@@ -113,7 +114,9 @@ class Engine:
                 "allowlist": _sha(lists.ALLOWLIST),
                 "message_model": spec("message_v2").get("pte_sha256", "")[:16] or None,
                 "url_model": spec("url_v2").get("pte_sha256", "")[:16] or None,
-                "feed": _sha(feed_path)}
+                "feed": _sha(feed_path),
+                "prompt": explain_v2.PROMPT_VERSION + "/" + (_sha(explain_v2.SYSTEM) or ""),
+                "action_catalog": _sha(explain_v2.CATALOG)}
 
     def _run(self, name, fn, fail, detectors):
         t0 = time.perf_counter()
@@ -140,7 +143,8 @@ class Engine:
         if not ok:
             ev.update({"input_type": "unsupported", "entities": {}, "signals": [], "detectors": [],
                        "policy": policy_v2.decide({"input_ok": False}),
-                       "explanation": {"status": "not_run", "text": None},
+                       "explanation": {"status": "template", "text": explain_v2.template({"policy": {
+                           "verdict": "UNSUPPORTED_INPUT"}})},
                        "latency_ms": {"total": round((time.perf_counter() - t0) * 1e3, 2)}})
             return ev
 
@@ -179,8 +183,9 @@ class Engine:
         ev.update({"input_type": input_type,
                    "entities": {"urls": link_info, **ent.extract(text)},
                    "signals": signals, "detectors": detectors, "policy": pol,
-                   "explanation": {"status": "not_run", "text": None},
                    "latency_ms": {"total": round((time.perf_counter() - t0) * 1e3, 2)}})
+        # the template explanation is ready at once; Llama (async, Phase 5) may replace it after validation
+        ev["explanation"] = {"status": "template", "text": explain_v2.template(ev)}
         return ev
 
     def _message_ml(self, text):

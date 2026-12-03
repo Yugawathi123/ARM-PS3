@@ -411,3 +411,81 @@ with this explanation; the seed was not chosen by golden results.
 (1e-5). Cause: a hard max-pool tie cut-off (TIE_EPS) that PyTorch and XNNPACK rounded differently at the boundary.
 Replaced by a linear ramp of width 1e-2 (`ml/common/charcnn.py`): attribution difference now 1.1e-4 (tolerance
 1e-3). Verdicts never use attributions.
+
+## 6. Phase 5: Llama 3.2 1B explanation layer (CHECKPOINT 5)
+
+Everything here was measured on the **development PC** (x86 CPU under WSL, ExecuTorch 1.4.0 XNNPACK), with the
+same `.pte`, tokenizer and prompts the phone uses. **Nothing was measured on a phone** (no adb device). Phone speed
+will differ, in either direction.
+
+Model: Llama 3.2 1B Instruct, 8da4w (group 64) + 4-bit embeddings, 0.8 GB `.pte`, context 1024
+(`scripts/export_llama.sh`). Greedy decoding. The model sees only the verdict, the signal cards (id + one-line fact)
+and the offered actions, never the message.
+
+Test data: the 296 golden-suite cases that get a verdict, split by a hash of the case id into **dev** (1/3, used
+while writing prompts) and **test** (2/3, only for the reported numbers). Llama runs only for HIGH_RISK and
+SUSPICIOUS, so the test split has **64 warnings** (48 HIGH_RISK, 16 SUSPICIOUS).
+Run: `.venv/bin/python ml/llm/make_bundles.py` then `~/et-env/bin/python ml/llm/eval_llama.py --part test [mode]`.
+
+### 6.1 What was tried, in order (each step is why the next exists)
+
+| Prompt | Split | Result | Problem found |
+|---|---|---|---|
+| 1.1 free JSON, model writes everything | dev, 102 | 62.7% validated, but **0/37 warnings** | listed 4-8 actions; wrong reason shape |
+| 1.2 offer list, 2-reason example | dev, 102 | 5.9% validated | copied example ids, stopped before the final `}` |
+| 2.0 **guided JSON** (runner writes the structure, model writes values), Llama also writes reasons | test, 194 (all verdicts) | **JSON valid 100%**, 98.97% validated | 2 SAFE cases listed a cancelled ML signal as a reason (fixed: no cards for SAFE/INCONCLUSIVE) |
+| 2.0.1 same, after that fix | test, 194 | 100% JSON, 100% validated | **hand review of the 64 warning reasons: 32 good, 18 weak, 14 wrong or misleading (22%)**, e.g. "Requesting a PIN to pay is a red flag" for a PIN-to-*receive* scam, "PhonePe is trying to make the link appear official" |
+| 2.1 Llama writes only headline + action picks; the reasons shown are the fixed facts | test, 64 | 100% JSON, 100% validated | Android flow too slow (median 8.2 s on PC: 600-token prompt processed twice) |
+| 2.2 shorter prompt (one example, no reasons instructions) | dev | 100% validated, prompt 617 → 420 tokens | headlines became advice ("Don't click on this link") or softened the verdict ("This could be a scam" for HIGH_RISK) |
+| **2.3 headline start forced by verdict** ("This is very likely a scam" / "This could be a scam"), model finishes the sentence | test, 64 | see 6.2 | the model copies "OTP" from the example into unrelated cases |
+| 2.4 no example at all | dev | adds nothing: model ends the headline at once and copies the action list | not used |
+
+### 6.2 Final configuration (prompt 2.3 + grounding check), held-out test split, 64 warnings
+
+| | Count |
+|---|---|
+| JSON valid (guided generation) | **64/64 (100%)** |
+| Passed the validator **before** the grounding check | 64/64 |
+| Hand review of the 64 headlines: accurate | 16 |
+| … generic but true ("…to steal your money") | 2 |
+| … clumsy English but not false ("…to Digital Arrest and Authority Threat") | 7 |
+| … **claims something no signal says** (mostly "…to steal your OTP" for fake-link, PIN or fine scams) | **39 (61%)** |
+| Passed the validator **with** the grounding check (`rejected_ungrounded` otherwise) | **25/64 (39%)**; the other 39 show the template |
+| Same, Android two-call flow / no-cache flow (tiny numeric differences change a few words) | 27/64 / 27/64 |
+
+The grounding check: topic words in Llama's text (OTP, PIN, KYC, card, loan, parcel, …; `TOPIC_WORDS` in
+`core/explain_v2.py`) must appear in the **signal facts**. Before it, "OTP" passed because it is in the action label
+"never share OTP, PIN or password". The 39 rejections are exactly the 39 hand-graded "claims something no signal
+says". **Caveat:** the check was designed after reading this test split, so 39% is not a clean held-out number; a
+fresh set of warnings is needed to confirm it.
+
+Action picks (job B): always ids from the verdict's offer list, no rejections. Llama mostly returns the offer list in
+order with one item left out (HIGH_RISK: `dont_click, never_share_otp, report_cybercrime` 33/48), so job B adds
+little over the fixed defaults.
+
+**What the user sees:** the verdict and the template (headline + fixed facts + default actions) at once; for about 4 in
+10 warnings, a validated Llama headline and action order replace it a few seconds later. On this split, 7 of the 25
+shown Llama headlines read clumsily. **Honest assessment: on this evidence the 1B model adds little over the
+template.** Options are listed at the checkpoint.
+
+### 6.3 Latency (PC only; prompt 2.3, test split, 64 warnings)
+
+| Mode | What it is | Total median | p95 | max |
+|---|---|---|---|---|
+| guided + KV prefix cache | the static prompt (322 tokens) is computed once; each request processes ~144 tokens | 1.9 s | 2.6 s | 2.9 s |
+| Android flow (`--android-flow`) | what `LlmEngineV2.kt` does with ExecuTorch 1.4.0 (`generate`/`stop`/`resetContext`): two calls, each on the full prompt (~950 tokens processed) | **6.7 s** | **8.6 s** | 9.5 s |
+| single prefill, no cache (`--no-cache`) | what the phone could do if context reuse between calls works (Phase 6, to verify on device) | 3.7 s | 4.5 s | 5.6 s |
+
+Model load (cold, from disk): 6.8 s. Decode: ~23-26 tokens/s, ~23 tokens generated per answer. The 8 s soft deadline
+is missed by the Android flow on the PC in some cases (template shown). On a phone, context reuse (or a smaller
+prompt) is needed before this flow can be relied on.
+
+### 6.4 Kotlin port and parity
+
+`threat/v2/llm/` (`ExplainV2.kt` prompt + template + validator, `PyJson.kt` strict JSON with Python `json.loads`
+rules, `LlmEngineV2.kt` lazy load / `onTrimMemory` release / 8 s deadline / guided two-call generation). All texts,
+limits, the action catalog and the validator's regexes come from one exported file (`llm_config.json`).
+`LlmFixtureParityTest`: Kotlin gives the **same prompts on 296/296 bundles** and the **same validator decision and
+shown text on all validator fixtures** (hand-written cases + every real Llama output from this phase, in both reason
+modes). `LlmEngineV2` itself needs a phone and is not run by the unit tests. The app UI still uses the v1 explainer
+until Phase 6.

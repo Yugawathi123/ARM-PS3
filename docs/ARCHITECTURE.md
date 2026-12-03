@@ -47,24 +47,32 @@ input (paste / ACTION_SEND / ACTION_PROCESS_TEXT)
 Missing or empty signals mean "no evidence", not risk. Same input + same bundle versions = same verdict.
 The golden suite needs ≥ 300 cases, ≥ 150 of them benign, and runs on every change.
 
-## Llama layer (arch §4.4–4.5): jobs A + B in one call
+## Llama layer (arch §4.4–4.5): jobs A + B (Phase 5)
 
-- Model: Llama 3.2 1B Instruct, 4-bit (SpinQuant/QLoRA if available), ExecuTorch `.pte`, XNNPACK backend.
-  It is loaded lazily and released on `onTrimMemory`.
-- Input: verdict + signal cards (ID + one-line fact). **Never the raw message.**
-- Output: `{"headline": str, "reasons": [{"signal_id", "text"}], "action_ids": [..]}`.
-- Validator. All of these must pass, or the template stays:
-  - the JSON parses
-  - every signal_id is in the bundle, and every action_id is allowed for this verdict
-  - every URL, domain, number, brand and amount appears in the bundle
-  - no verdict-contradicting words
-  - the length is within limits and the answer arrives within the 8 s soft deadline
-- Action Catalog, with fixed text and deep links:
-  - don't click
-  - delete message
-  - block sender
-  - open the official bank app
-  - report via 1930, cybercrime.gov.in or Sanchar Saathi Chakshu
+- Model: Llama 3.2 1B Instruct, 8da4w (4-bit weights, group 64) + 4-bit embeddings, ExecuTorch `.pte` (0.8 GB),
+  XNNPACK, context 1024 (`scripts/export_llama.sh`). SpinQuant not used (gated download; needs the user's OK).
+- Runs only for HIGH_RISK and SUSPICIOUS. SAFE_UNVERIFIED / INCONCLUSIVE show the template (Llama added nothing there).
+- Input: verdict + signal cards (ID + one-line fact) + the offered actions. **Never the raw message.**
+  Text from the message (domains, brands inside facts) is sanitised so it can't form `<|...|>` chat markers.
+- **Guided JSON generation**: the runner writes the JSON structure, the model writes only the values.
+  Prompt-only JSON failed on the 1B model (dev split: 63% then 6% validated), guided generation gives 100% valid JSON.
+- **Job A** = headline (Llama). **Job B** = action picks from the verdict's offer list (Llama). **Reasons** = the fixed,
+  human-written facts. Llama-written reasons exist behind `LLM_REASONS` but are off: 22% of them were wrong or
+  misleading in the hand review (docs/EVALUATION.md §6).
+- Validator (`core/explain_v2.py`, Kotlin `threat/v2/llm/ExplainV2.kt`, same decisions on every parity fixture):
+  strict JSON (Python `json.loads` rules), exact keys and types, lengths, signal/action ids allowed for this
+  verdict, every number/domain/brand must appear in the prompt, topic words (OTP, KYC, loan…) must appear in the
+  signal facts (grounding), no verdict-contradicting wording, 8 s deadline.
+- The headline's start is forced by verdict ("This is very likely a scam" / "This could be a scam"), so it can't
+  soften or contradict the verdict; Llama finishes the sentence.
+  Any failure → the template stays.
+- Android (`LlmEngineV2.kt`): lazy load on first use, released on `onTrimMemory(≥ RUNNING_LOW)` / `onLowMemory`,
+  8 s deadline via `stop()`. ExecuTorch 1.4.0's `LlmModule` has generate/stop/resetContext only, so guided generation
+  is two calls on the full prompt (measured on PC with `eval_llama.py --android-flow`). KV-cache reuse between calls:
+  Phase 6, after checking on a phone.
+- Action Catalog (`shared/llm/action_catalog.yaml`, fixed text + links): don't click, never share OTP, delete,
+  block sender, open the official app, call 1930, cybercrime.gov.in, Sanchar Saathi Chakshu, check with the sender,
+  try again.
 
 ## Evidence schema v2 (arch §5)
 
@@ -92,7 +100,7 @@ template}, `latency_ms`, and bundle versions. No `aggregate_risk_score`.
 | Allowlist | `shared/allowlist/etld1_allowlist.txt` (generated), `core/url/lists.py` | **v2**: exact eTLD+1, Tranco top 10k + official brand domains, without shorteners and user-content platforms. Skips look-alike checks; in policy v2 it lowers only the ML bands of allowlisted links (row 4) |
 | Policy | `shared/policy/policy.yaml`, `core/policy_v2.py`; Kotlin `Policy.kt` still v1 | **v2 in Python** (Phase 4): table-driven 7 rows, ML alone never HIGH_RISK, failure → INCONCLUSIVE. Kotlin port in Phase 6 |
 | Engine | `core/engine.py` (v2), `core/entities.py`, `core/ml_detectors.py`; v1 `core/analyze.py` kept | v2 writes evidence v2 (`shared/schema/evidence_v2.json`); golden suite `tests/run_golden_v2.py` |
-| Llama A+B, validator | `ml/llm/`, `LlmEngine.kt`, `Explainer.kt` | Free text, not JSON; loaded eagerly. `.pte` exists in `~/executorch` |
+| Llama A+B, validator | `core/explain_v2.py`, `shared/llm/`, `ml/llm/`; Kotlin `threat/v2/llm/` | **v2 done (Phase 5)**: guided JSON, headline + action picks, validator; Kotlin port with parity fixtures. The app UI still uses v1 (`LlmEngine.kt`) until Phase 6 |
 | Schema | `shared/schema/evidence_v1.json` → `evidence_v2.json` | v1 |
 | Golden suite | `shared/golden/cases_v1.json`, `tests/run_golden.py` | 13 cases |
 | Parity / regression | `ml/eval/parity_test.py`, `CharEncoderParityTest.kt`; v1: `ml/eval/repro/`, `EngineParityTest.kt` | v2: PyTorch = ExecuTorch runtime within 1e-5 on 200 samples per model; Kotlin encoder = Python ids. On-phone run pending (no adb device) |
