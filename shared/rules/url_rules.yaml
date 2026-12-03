@@ -1,0 +1,129 @@
+# YUGA URL checks (arch 4.2). Each check is a fixed function of the normalised URL (core/url/normalize.py),
+# the brand matcher (core/url/brands.py) or the offline feed (core/url/bloom.py). This file owns their ids,
+# severities and one-line facts, plus examples that tests/test_rules.py runs.
+# The lexical ML model is NOT here: it reports a calibrated score, not a severity (arch principle 3).
+# Severity meaning: see message_rules.yaml. Facts may use {etld1}, {host}, {brand}.
+version: "2.0.0"
+
+checks:
+  - id: url.feed_hit
+    severity: critical
+    fact: "The link is on an offline list of reported phishing sites"
+    tests:   # needs a feed; tested with a small fixture filter
+      positive: ["http://known-phish.example-bad.top/login"]
+      negative: ["https://www.wikipedia.org/"]
+
+  - id: url.brand_lookalike_domain
+    severity: critical
+    fact: "The link's domain {etld1} imitates {brand} but is not one of its official domains"
+    tests:
+      positive:
+        - "https://paypa1-update.com/login"
+        - "http://xn--pple-43d.com/id"
+        - "https://sbi-online-kyc.xyz/update"
+        - "hxxps://amaz0n-security[.]com/login"
+        - "http://echallan-parivahan.top"
+      negative:
+        - "https://www.onlinesbi.sbi/"
+        - "https://www.amazon.in/dp/B0CHX1W1XY"
+        - "https://www.paypal.com/in/home"
+        - "https://cybercrime.gov.in/Webform/Accept.aspx"
+        - "https://en.wikipedia.org/wiki/Amazon_rainforest"
+
+  - id: url.brand_in_subdomain
+    severity: critical
+    fact: "The link puts {brand} in front of an unrelated domain ({etld1}) to look official"
+    tests:
+      positive:
+        - "https://hdfcbank.secure-login.click/auth"
+        - "https://login-microsoftonline.com.verify-session.info/"
+      negative:
+        - "https://netbanking.hdfcbank.com/netbanking/"
+        - "https://login.microsoftonline.com/common/oauth2"
+
+  - id: url.mixed_script_host
+    severity: critical
+    fact: "The link's domain mixes alphabets (for example Latin and Cyrillic letters) to look like another site"
+    tests:
+      positive: ["https://pаypal.com/"]          # Cyrillic а
+      negative: ["https://müller.de/", "https://www.google.com/"]
+
+  - id: url.brand_in_path
+    severity: medium
+    fact: "The link mentions {brand} in its path, but the site is {etld1}"
+    tests:
+      positive: ["https://evil-pages.top/paypal/login"]
+      negative: ["https://www.paypal.com/paypal/login"]
+
+  - id: url.ip_host
+    severity: medium
+    fact: "The link points to a bare IP address instead of a named website"
+    tests:
+      positive: ["http://192.168.4.5/verify/account.php", "http://3232235777/"]
+      negative: ["https://www.irctc.co.in/nget/train-search"]
+
+  - id: url.userinfo
+    severity: medium
+    fact: "The link hides its real destination after an '@' sign"
+    tests:
+      positive: ["http://paypal.com@evil.top/login"]
+      negative: ["https://www.amazon.in/gp/help"]
+
+  - id: url.suspicious_tld_keyword
+    severity: medium
+    fact: "The link uses a cheap, often-abused domain ending together with words like login, verify or KYC"
+    tests:
+      positive: ["http://secure-bank-verify.top/login", "https://kyc-update.xyz/"]
+      negative: ["https://myblog.xyz/recipes", "https://www.sbi.co.in/web/personal-banking/login"]
+
+  - id: url.brand_other_tld
+    severity: low
+    fact: "The link uses the name {brand} under a domain ending the brand does not list as official ({etld1})"
+    tests:
+      positive: ["https://google.as/"]
+      negative: ["https://www.google.co.in/"]
+
+  - id: url.shortener
+    severity: low
+    fact: "The link is shortened, so its real destination is hidden (YUGA does not open links to check)"
+    tests:
+      positive: ["https://bit.ly/3kycupd", "tinyurl.com/abc123"]
+      negative: ["https://youtu.be/dQw4w9WgXcQ"]
+
+  - id: url.user_content_host
+    severity: low
+    fact: "The link is on a free website or form platform ({etld1}) where anyone can publish a page"
+    tests:
+      positive: ["https://secure-verify.web.app/", "https://sites.google.com/view/kyc-update"]
+      negative: ["https://www.google.com/maps"]
+
+  - id: url.punycode_host
+    severity: low
+    fact: "The link's domain uses non-English characters (punycode)"
+    tests:
+      positive: ["https://xn--h1alffa9f.xn--p1ai/"]
+      negative: ["https://www.google.com/"]
+
+  - id: url.suspicious_tld
+    severity: low
+    fact: "The link uses a cheap, often-abused domain ending"
+    tests:
+      positive: ["https://myblog.xyz/recipes"]
+      negative: ["https://www.amazon.in/"]
+
+  - id: url.redirect_wrapper
+    severity: low
+    fact: "The link wraps another link ({host}); YUGA checked the inner link"
+    tests:
+      positive: ["https://www.google.com/url?q=https%3A%2F%2Fevil.top%2Flogin"]
+      negative: ["https://www.google.com/search?q=weather"]
+
+  - id: url.nonstandard_port
+    severity: low
+    fact: "The link uses an unusual network port"
+    tests:
+      positive: ["http://example-shop.top:8080/login"]
+      negative: ["https://www.amazon.in:443/"]
+
+suspicious_tlds: [top, xyz, club, work, click, gq, tk, ml, cf, ga, icu, cyou, sbs, cfd, buzz, rest, monster, quest, bond, live, online, site, shop, store, info, pw, cc, ru, cn, su, lol, win, vip, link, support, help, beauty, hair, skin, mom, today, life, digital, network]
+url_keywords: [login, log-in, signin, sign-in, verify, verification, update, secure, account, bank, banking, confirm, password, wallet, payment, suspend, recover, validate, kyc, otp, upi, refund, reward, challan, aadhaar, pan, netbanking, unlock, auth]

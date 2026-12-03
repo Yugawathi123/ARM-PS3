@@ -1,0 +1,21 @@
+{
+  "message_v2": {
+    "n": 200,
+    "max_logit_diff": 7.62939453125e-06,
+    "max_prob_diff": 3.125571609585709e-07,
+    "max_attr_diff": 1.9073486328125e-06,
+    "mean_logit_diff": 2.4144351482391358e-06,
+    "pass": true,
+    "pte": "message_v2.pte"
+  },
+  "url_v2": {
+    "n": 200,
+    "max_logit_diff": 5.7220458984375e-06,
+    "max_prob_diff": 3.1254701315930333e-07,
+    "max_attr_diff": 7.152557373046875e-07,
+    "mean_logit_diff": 5.836784839630127e-07,
+    "pass": true,
+    "pte": "url_v2.pte"
+  },
+  "runtime": "ExecuTorch 1.4.0 Python runtime, XNNPACK, x86-64 (WSL). Not yet on the phone (no adb device)."
+}

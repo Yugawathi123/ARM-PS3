@@ -1,0 +1,166 @@
+{
+  "model": "yuga-url-charcnn",
+  "version": "2.0.0",
+  "temperature": 0.9091510638813768,
+  "thresholds": {
+    "flag": 0.9104087352752687,
+    "high": 0.969034492969513
+  },
+  "threshold_rule": "lowest threshold with validation benign FPR <= 2.0% (flag) / 0.5% (high), on all and on deep-only validation benign; each benign site counts at most 5 URLs",
+  "val": {
+    "ece_uncalibrated": 0.022233608880232614,
+    "ece": 0.016861883171097887
+  },
+  "test_time": {
+    "ece_uncalibrated": 0.1336371317134692,
+    "flag": {
+      "n": 30674,
+      "positives": 3667,
+      "negatives": 27007,
+      "tp": 2532,
+      "fp": 46,
+      "tn": 26961,
+      "fn": 1135,
+      "precision": 0.9821567106283942,
+      "recall": 0.6904826833924189,
+      "fpr": 0.0017032621172288667,
+      "roc_auc": 0.9707666564725935,
+      "pr_auc": 0.9229998593982527,
+      "ece": 0.12156265902493817
+    },
+    "high": {
+      "n": 30674,
+      "positives": 3667,
+      "negatives": 27007,
+      "tp": 1773,
+      "fp": 18,
+      "tn": 26989,
+      "fn": 1894,
+      "precision": 0.9899497487437185,
+      "recall": 0.48350149986364876,
+      "fpr": 0.0006664938719591218,
+      "roc_auc": 0.9707666564725935,
+      "pr_auc": 0.9229998593982527,
+      "ece": 0.12156265902493817
+    },
+    "deep": {
+      "n": 5565,
+      "positives": 1597,
+      "negatives": 3968,
+      "tp": 1081,
+      "fp": 16,
+      "tn": 3952,
+      "fn": 516,
+      "precision": 0.9854147675478578,
+      "recall": 0.6768941765810895,
+      "fpr": 0.004032258064516129,
+      "roc_auc": 0.986138797291292,
+      "pr_auc": 0.9701028275400762,
+      "ece": 0.00936573013957835
+    },
+    "homepage": {
+      "n": 25109,
+      "positives": 2070,
+      "negatives": 23039,
+      "tp": 1451,
+      "fp": 30,
+      "tn": 23009,
+      "fn": 619,
+      "precision": 0.9797434166103984,
+      "recall": 0.7009661835748793,
+      "fpr": 0.0013021398498198706,
+      "roc_auc": 0.9710390572759108,
+      "pr_auc": 0.9028012782544912,
+      "ece": 0.1478516558458433
+    },
+    "by_source": {
+      "openphish": {
+        "n": 297,
+        "positives": 297,
+        "negatives": 0,
+        "tp": 228,
+        "fp": 0,
+        "tn": 0,
+        "fn": 69,
+        "precision": 1.0,
+        "recall": 0.7676767676767676,
+        "fpr": null
+      },
+      "phishtank": {
+        "n": 3370,
+        "positives": 3370,
+        "negatives": 0,
+        "tp": 2304,
+        "fp": 0,
+        "tn": 0,
+        "fn": 1066,
+        "precision": 1.0,
+        "recall": 0.6836795252225519,
+        "fpr": null
+      },
+      "phiusiil": {
+        "n": 20455,
+        "positives": 0,
+        "negatives": 20455,
+        "tp": 0,
+        "fp": 18,
+        "tn": 20437,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.0008799804448790027
+      },
+      "sitemap": {
+        "n": 3968,
+        "positives": 0,
+        "negatives": 3968,
+        "tp": 0,
+        "fp": 16,
+        "tn": 3952,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.004032258064516129
+      },
+      "tranco_home": {
+        "n": 2584,
+        "positives": 0,
+        "negatives": 2584,
+        "tp": 0,
+        "fp": 12,
+        "tn": 2572,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "fpr": 0.0046439628482972135
+      }
+    }
+  },
+  "probes": {
+    "note": "hand-written Phase 0 probes, not real data",
+    "benign_flagged": [],
+    "phish_missed": [],
+    "scores": {
+      "url_benign_01": 0.0349,
+      "url_benign_02": 0.0008,
+      "url_benign_03": 0.0644,
+      "url_benign_04": 0.0015,
+      "url_benign_05": 0.6008,
+      "url_benign_06": 0.9097,
+      "url_benign_07": 0.1044,
+      "url_benign_08": 0.0012,
+      "url_benign_09": 0.0738,
+      "url_benign_10": 0.7127,
+      "url_phish_01": 1.0,
+      "url_phish_02": 0.983,
+      "url_phish_03": 0.9984,
+      "url_phish_04": 1.0,
+      "url_phish_05": 0.9695,
+      "url_phish_06": 0.9983,
+      "url_phish_07": 0.9924,
+      "url_phish_08": 0.9969,
+      "url_phish_09": 0.9699,
+      "url_phish_10": 0.9721
+    }
+  }
+}

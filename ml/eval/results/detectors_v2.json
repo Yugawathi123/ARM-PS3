@@ -1,0 +1,164 @@
+{
+  "rules_version": {
+    "message_rules": "2.0.0",
+    "url_rules": "2.0.0"
+  },
+  "messages_test": {
+    "not_scam": {
+      "n": 736,
+      "rule_none": 735,
+      "ml_flag": 8,
+      "union": 8,
+      "rule_low": 1,
+      "id:msg.account_threat": 1
+    },
+    "scam": {
+      "n": 80,
+      "rule_none": 75,
+      "ml_flag": 79,
+      "union": 79,
+      "rule_low": 3,
+      "id:msg.account_threat": 4,
+      "rule_medium": 2,
+      "id:msg.urgent_threat": 1,
+      "id:msg.urgent_money": 1,
+      "id:msg.apk_install": 1
+    },
+    "excluded": {
+      "n": 77,
+      "rule_low": 1,
+      "id:msg.press_number": 1,
+      "rule_none": 76
+    },
+    "summary": {
+      "rules_medium_or_critical": {
+        "scam_recall": 0.025,
+        "benign_fpr": 0.0
+      },
+      "rules_critical": {
+        "scam_recall": 0.0,
+        "benign_fpr": 0.0
+      },
+      "ml_flag": {
+        "scam_recall": 0.9875,
+        "benign_fpr": 0.01087
+      },
+      "union": {
+        "scam_recall": 0.9875,
+        "benign_fpr": 0.01087
+      }
+    }
+  },
+  "urls_test_time": {
+    "phishing|homepage": {
+      "n": 2070,
+      "id:url.ip_host": 3,
+      "rule_medium": 17,
+      "ml_flag": 1451,
+      "union": 1466,
+      "id:url.user_content_host": 604,
+      "rule_low": 1403,
+      "id:url.brand_lookalike_domain": 38,
+      "rule_critical": 48,
+      "id:url.suspicious_tld": 867,
+      "rule_none": 602,
+      "id:url.brand_in_subdomain": 10,
+      "id:url.suspicious_tld_keyword": 15,
+      "id:url.punycode_host": 3
+    },
+    "phishing|deep": {
+      "n": 1597,
+      "id:url.ip_host": 4,
+      "rule_medium": 50,
+      "ml_flag": 1081,
+      "union": 1107,
+      "rule_none": 964,
+      "id:url.redirect_wrapper": 14,
+      "rule_low": 550,
+      "id:url.user_content_host": 194,
+      "id:url.suspicious_tld": 349,
+      "id:url.userinfo": 1,
+      "id:url.brand_in_path": 16,
+      "id:url.suspicious_tld_keyword": 30,
+      "id:url.brand_lookalike_domain": 18,
+      "rule_critical": 33,
+      "id:url.feed_hit": 13,
+      "id:url.brand_in_subdomain": 2,
+      "id:url.shortener": 17
+    },
+    "benign|homepage": {
+      "n": 23039,
+      "rule_none": 22560,
+      "ml_flag": 30,
+      "union": 41,
+      "id:url.suspicious_tld": 442,
+      "rule_low": 468,
+      "id:url.brand_lookalike_domain": 5,
+      "rule_critical": 6,
+      "id:url.suspicious_tld_keyword": 5,
+      "rule_medium": 5,
+      "id:url.user_content_host": 5,
+      "id:url.brand_other_tld": 15,
+      "id:url.shortener": 5,
+      "id:url.feed_hit": 1,
+      "id:url.punycode_host": 1
+    },
+    "benign|deep": {
+      "n": 3968,
+      "rule_none": 3878,
+      "ml_flag": 16,
+      "union": 18,
+      "id:url.shortener": 30,
+      "rule_low": 88,
+      "id:url.brand_in_path": 2,
+      "rule_medium": 2,
+      "id:url.user_content_host": 60
+    },
+    "summary": {
+      "rules_critical": {
+        "phishing_recall": 0.02209,
+        "benign_fpr": 0.00022,
+        "benign_deep_fpr": 0.0
+      },
+      "rules_medium_or_critical": {
+        "phishing_recall": 0.04036,
+        "benign_fpr": 0.00047999999999999996,
+        "benign_deep_fpr": 0.0005
+      },
+      "ml_flag": {
+        "phishing_recall": 0.69048,
+        "benign_fpr": 0.0017,
+        "benign_deep_fpr": 0.00403
+      },
+      "union": {
+        "phishing_recall": 0.70166,
+        "benign_fpr": 0.00218,
+        "benign_deep_fpr": 0.00454
+      }
+    },
+    "feed_on_test_time": {
+      "phishing_hits": 13,
+      "benign_hits": 1
+    },
+    "feed_post_cutoff_coverage": {
+      "post_cutoff_reports": 3779,
+      "hit_url": 23,
+      "hit_host": 9,
+      "hit_rate": 0.00847
+    },
+    "feed_filter": {
+      "cutoff": "2026-10-01",
+      "m_bits": 4410215,
+      "k": 23,
+      "n": 131461,
+      "expected_fp_rate": 1.000591540149324e-07,
+      "bytes": 551277,
+      "feed_rows": 139583,
+      "after_cutoff_skipped": 3779,
+      "invalid": 0,
+      "host_keys": 2700,
+      "url_keys": 128761,
+      "homepage_of_known_good_skipped": 13522
+    }
+  }
+}

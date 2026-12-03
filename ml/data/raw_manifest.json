@@ -79,6 +79,11 @@
       "sha256": "4aa76f15ad782d97dd87caa7e9d79168ea2ce449f1f0ee33bd06d0189272ae18",
       "source": "Common Crawl CDX index CC-MAIN-2026-43 (partial; index returned 503)",
       "licence": "URLs only (facts, no page content)"
+    },
+    "unicode/confusables.txt": {
+      "sha256": "6ed3ee967c9dfdf6677d563c9985182fbc50a2efb7d6059cd57b2e2ce18f5b92",
+      "source": "https://www.unicode.org/Public/security/latest/confusables.txt (version dated 2026-08-06)",
+      "licence": "Unicode License v3 / terms of use (https://www.unicode.org/terms_of_use.html)"
     }
   }
 }

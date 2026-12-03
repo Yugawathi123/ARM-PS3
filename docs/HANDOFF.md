@@ -1,6 +1,6 @@
 # YUGA: Handoff (read this first in a new session)
 
-Last updated: 2026-12-03, after **Phase 2 / CHECKPOINT 2**.
+Last updated: 2026-12-03, after **Phase 3 / CHECKPOINT 3**.
 
 ## Where things are
 | What | Where |
@@ -26,8 +26,8 @@ Stale copies, safe for you to delete once you're happy:
 | 1 Restructure | ✅ | `core/` (Python engine), `ml/`, `shared/`, `android/`, `scripts/`, `archive/`. No behaviour change (verified byte-identical) |
 | — Move to C: | ✅ | Windows Gradle can't build from the WSL disk. Android builds and its parity test pass from `C:` |
 | 2 Data | ✅ **CHECKPOINT 2** | Messages: scam vs not_scam, 13,657 rows, test = 80 scam / 736 real benign. URLs: time-based test (phishing reported 2026-10-01 → 12-03), 27k real deep benign URLs from sitemaps |
-| 3 Train / calibrate / export detectors | ⏳ next, waiting for "go Phase 3" | |
-| 4 Policy + 300 golden cases | – | |
+| 3 Train / calibrate / export detectors | ✅ **CHECKPOINT 3** | YAML rules (20 + 15 checks), message char-CNN (test recall 98.8%, FPR 1.09%), URL char-CNN (time-split recall 69%, FPR 0.17%), brand matcher, feed Bloom, `.pte` parity within 1e-5. `scripts/build_detectors.sh` |
+| 4 Policy + 300 golden cases | ⏳ next, waiting for "go Phase 4" | |
 | 5 Llama 3.2 1B on device (jobs A+B, validator) | – | 8 GB phone → the 1.7 GB 8da4w `.pte` is OK |
 | 6 Android app rewrite (+ Bug 2 fix) | – | |
 | 7 Evaluation + benchmarks | – | |
@@ -52,13 +52,15 @@ git status && git log --oneline | head -5        # expect a clean tree on restru
 claude
 ```
 First message to Claude:
-> Read docs/HANDOFF.md, docs/BUILD_BRIEF.md and docs/PROGRESS.md. We are at CHECKPOINT 2. Go Phase 3.
+> Read docs/HANDOFF.md, docs/BUILD_BRIEF.md and docs/PROGRESS.md. We are at CHECKPOINT 3. Go Phase 4.
 
 ## Useful commands
 ```bash
 .venv/bin/python tests/run_golden.py             # current engine golden cases (13)
 .venv/bin/python tests/test_preprocessing.py     # data/engine normalisation parity
 .venv/bin/python ml/eval/repro/repro_harness.py  # Python vs last Android build, 70 probe messages/URLs
+scripts/build_detectors.sh                       # Phase 3: rules tests, feed, train + calibrate + export .pte, parity, eval
+.venv/bin/python tests/test_rules.py              # 193 rule checks
 SKIP_TRAIN=1 scripts/build_all.sh                # rebuild datasets, export current models, copy into android/, test
 scripts/fetch_raw_data.sh                        # re-download raw data (hash-checked); REFRESH_FEEDS=1 for new feed snapshots
 # Android build + unit tests from WSL (or just use Android Studio on C:\Users\yuga\YUGA\android):
@@ -72,7 +74,11 @@ JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
 - Generic "spam" is neither scam nor not-scam. Synthetic and mixed data is never used for testing.
 - ScamShield's machine-labelled "real" rows are not used. Smishtank (404) and SMISH_DT (no licence) are not used.
 - The app package will get a real ID and name in Phase 6, for example `in.yuga.threatassistant`.
-- Phase 3 notes:
-  - cap per-domain weight in URL training (`q-r.to`, `ead.me` and `bit.ly` dominate)
-  - report FPR on **deep** benign URLs separately
-  - choose the threshold by benign FPR ≤ 2%, not by F1
+- Phase 3 decisions (done):
+  - capped per-domain weight in URL training, (kind × label) balanced, deep-URL FPR reported separately
+  - thresholds by validation benign FPR ≤ 2% (flag) / 0.5% (high); URL thresholds count each site ≤ 5 URLs
+  - digit runs capped at 4 in message encoding (long numbers had become a "scam" shortcut)
+  - feed host keys only for dated reports < 12 months old, outside the Tranco top 1M
+- Phase 4 notes: the policy must use the ML bands (flag/high), not raw scores, since URL ECE on the time-split test
+  is 0.12 because the base rate differs. `url.brand_other_tld`, `url.suspicious_tld`, `url.shortener` and
+  `url.user_content_host` are low severity and must not decide a verdict alone.

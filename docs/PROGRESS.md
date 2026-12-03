@@ -92,4 +92,45 @@ SKIP_TRAIN=1 scripts/build_all.sh    # export + copy + tests only
 - **Open:** there is no real Indian message data yet, so the acceptance metrics can't be measured on Indian SMS
   until the seed files are filled.
 
-## Next: Phase 3, train, calibrate and export detectors (waiting for OK at checkpoint 2)
+## Phase 3: Train, calibrate and export detectors (done, 2026-12-03, CHECKPOINT 3)
+
+One command: `scripts/build_detectors.sh` (12 min; `SKIP_TRAIN=1` skips training). It is deterministic:
+training twice gives the same model. Full numbers: `docs/EVALUATION.md` §4.
+
+- **Rules v2:**
+  - `shared/rules/message_rules.yaml`: 20 rules, low/medium/critical
+  - `shared/rules/url_rules.yaml`: 15 checks
+  - `core/rule_engine.py`
+  - Negated clauses are blanked before matching. "Do not share your OTP" can't fire a share-OTP rule.
+  - Fixed over-broad matches: "today", "closed" and "PIN code" no longer count, and "wifi password" no longer
+    counts as a secret.
+  - New rules: remote-access apps, PIN-to-receive and collect requests, digital arrest, Hinglish, AI-instruction
+    injection, task jobs, electricity, family emergency, APK install.
+  - `tests/test_rules.py`: 193 checks pass. They include the Bug 1 probes and 18 single generic words.
+- **URL tools** (`core/url/`):
+  - normaliser: defang, offline unwrapping, punycode, eTLD+1 with private suffixes, TS #39 skeleton
+  - brand matcher with `shared/brands/brand_list.csv` (61 brands)
+  - generated eTLD+1 allowlist, plus shortener and user-content lists
+  - offline feed Bloom filter (`artifacts/android/feed.bloom`)
+- **Message classifier:**
+  - char-CNN with 307k parameters, scam vs not_scam
+  - temperature T = 1.30; threshold chosen for validation FPR ≤ 2%
+  - real test: recall **98.8%**, FPR **1.09%**, ECE 0.007
+  - Bug 1 probes: 1 of 30 flagged (was 10)
+  - exact per-character attribution
+- **URL model:**
+  - char-CNN with 271k parameters; per-domain caps; (kind × label) balanced
+  - time-split test: recall **69%**, FPR **0.17%** (deep URLs **0.40%**; the old model gave Wikipedia 1.00)
+- **Export:** `artifacts/android/{message_v2,url_v2}.pte` (XNNPACK fp32, 1.25 and 1.11 MB), plus `.json` specs with
+  calibration, thresholds and sha256.
+- **Parity:**
+  - `ml/eval/parity_test.py`: PyTorch vs the ExecuTorch runtime, 200 samples per model. Logits within 1e-5,
+    attributions within 2e-6. Pass.
+  - `CharEncoderParityTest.kt`: Kotlin ids = Python ids on 400 samples. Pass.
+- **Not done yet:**
+  - the `.pte` run on the phone itself (no adb device; Phase 6 instrumented test)
+  - the Kotlin URL normaliser and rule engine (Phase 6)
+  - recall on Indian scams (needs the real seed messages)
+- The app still ships the v1 models. It switches to v2 in Phase 6, after the Phase 4 policy.
+
+## Next: Phase 4, policy engine + 300 golden cases (waiting for OK at checkpoint 3)
