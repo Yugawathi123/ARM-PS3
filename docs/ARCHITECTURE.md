@@ -85,12 +85,13 @@ template}, `latency_ms`, and bundle versions. No `aggregate_risk_score`.
 
 | Component | Location | Status |
 |---|---|---|
-| Normalizer | text: `core/normalizer.py` + `Normalizer.kt`; URL: `core/url/normalize.py` | URL part done in Python (defang, `?url=` unwrapping, punycode, eTLD+1 with private PSL, TS #39 skeleton); Kotlin URL port in Phase 6. UPI/amount entities and 4 KB cap: Phase 4 |
+| Normalizer | text: `core/normalizer.py` + `Normalizer.kt`; URL: `core/url/normalize.py` | URL part done in Python (defang, `?url=` unwrapping, punycode, eTLD+1 with private PSL, TS #39 skeleton); Kotlin URL port in Phase 6. UPI/amount entities and the 4 KB cap: done in Phase 4 (`core/entities.py`, `core/engine.py`) |
 | Rule engine | `shared/rules/{message,url}_rules.yaml`, `core/rule_engine.py` | **v2 done (Phase 3)**: 20 message rules + 15 URL checks, severity low/medium/critical, negation blanking, positive + negative tests per rule (`tests/test_rules.py`). Kotlin port: Phase 6 |
 | Message classifier | `ml/message_model/{train_cnn,calibrate}.py`, `ml/common/` | **v2 done**: char-CNN (307k params), scam vs not_scam, temperature-calibrated, threshold by benign FPR ≤ 2%, exact per-character attribution, `message_v2.pte` (XNNPACK) |
 | URL detector | `ml/url_model/`, `core/url/` | **v2 done**: char-CNN lexical model (271k params, `url_v2.pte`), brand look-alike matcher (`shared/brands/brand_list.csv`), offline feed Bloom filter, shortener / user-content / TLD checks |
-| Allowlist | `shared/allowlist/etld1_allowlist.txt` (generated), `core/url/lists.py` | **v2**: exact eTLD+1, Tranco top 10k + official brand domains, without shorteners and user-content platforms. Only used to skip look-alike checks now; policy use in Phase 4 |
-| Policy | `core/policy.py`, `Policy.kt` → `shared/policy/policy.yaml` (Phase 4) | Not table-driven; one ML signal alone can give HIGH_RISK |
+| Allowlist | `shared/allowlist/etld1_allowlist.txt` (generated), `core/url/lists.py` | **v2**: exact eTLD+1, Tranco top 10k + official brand domains, without shorteners and user-content platforms. Skips look-alike checks; in policy v2 it lowers only the ML bands of allowlisted links (row 4) |
+| Policy | `shared/policy/policy.yaml`, `core/policy_v2.py`; Kotlin `Policy.kt` still v1 | **v2 in Python** (Phase 4): table-driven 7 rows, ML alone never HIGH_RISK, failure → INCONCLUSIVE. Kotlin port in Phase 6 |
+| Engine | `core/engine.py` (v2), `core/entities.py`, `core/ml_detectors.py`; v1 `core/analyze.py` kept | v2 writes evidence v2 (`shared/schema/evidence_v2.json`); golden suite `tests/run_golden_v2.py` |
 | Llama A+B, validator | `ml/llm/`, `LlmEngine.kt`, `Explainer.kt` | Free text, not JSON; loaded eagerly. `.pte` exists in `~/executorch` |
 | Schema | `shared/schema/evidence_v1.json` → `evidence_v2.json` | v1 |
 | Golden suite | `shared/golden/cases_v1.json`, `tests/run_golden.py` | 13 cases |

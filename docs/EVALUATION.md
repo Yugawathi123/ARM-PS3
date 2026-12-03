@@ -137,6 +137,10 @@ numbers yet.
 
 ### 4.1 Message classifier v2 (char-CNN, 307,425 parameters, `message_v2.pte` 1.25 MB)
 
+> **Superseded in Phase 4** (§5.2): the model was retrained with synthetic Indian benign messages added to
+> train/val. The numbers below are the Phase 3 model, kept for the record. Current: T = 0.670, flag 0.0166,
+> high 0.362; real test recall 98.8%, FPR **0.54%** (TP 79, FP 4, TN 732, FN 1), ECE 0.0053.
+
 - Temperature T = 1.295 (fitted on validation). ECE on validation goes from 0.0088 (raw) to 0.0070.
 - Thresholds on the calibrated score:
   - **flag = 0.157**: validation benign FPR ≤ 2%, on all and on real-only benign
@@ -269,3 +273,103 @@ All are within the 1e-3 tolerance.
   `tests/test_url_normalize.py`.
 - **One fix was needed:** attributions first differed by up to 0.45, because two positions tied for the maximum
   and the two backends round differently. Positions within 1e-4 of the maximum now share the contribution.
+
+
+## 5. Phase 4: policy engine and end-to-end results (CHECKPOINT 4)
+
+Raw results: `ml/eval/results/end_to_end_v2.json` (`ml/eval/eval_end_to_end.py`), golden suite
+`tests/run_golden_v2.py`. Everything here is the **full engine**: link extraction, rules, both models, URL checks,
+feed, then `shared/policy/policy.yaml` decides. "False alarm" = any verdict except SAFE_UNVERIFIED.
+"Caught" = HIGH_RISK or SUSPICIOUS.
+
+### 5.1 Policy v2 (`shared/policy/policy.yaml`, `core/policy_v2.py`)
+Fixed precedence, the first matching row decides:
+1. input empty, over 4 KB, or containing control/private-use characters → UNSUPPORTED_INPUT
+2. offline feed hit → HIGH_RISK
+3. any critical rule → HIGH_RISK
+4. allowlist (exact eTLD+1): lowers only the ML bands of allowlisted links, never a rule
+5. independent evidence units: each medium rule (rules in one independence group count once) plus "ml" if any ML
+   band is high (all ML signals are one group). 2+ units → HIGH_RISK; 1 unit or an ML flag band → SUSPICIOUS
+6. a detector failed and nothing above matched → INCONCLUSIVE (never SAFE, never HIGH_RISK)
+7. SAFE_UNVERIFIED
+
+Consequences that are tested (`tests/test_policy.py`, 40 checks): ML alone can never give HIGH_RISK, a failure
+alone always gives INCONCLUSIVE, low-severity checks never decide, malformed signals are ignored.
+
+### 5.2 What the golden suite found, and the fix
+The first golden run: **40 of 191 benign cases were SUSPICIOUS**, all because of the message model: OTPs, bank
+alerts, UPI receipts and *every* message with an official link. The Phase 3 test set could not show this: it is
+2011-era UK/Singapore SMS with 0 OTPs and 1 bank alert. In the training data, Indian transactional wording
+appeared almost only in *scam* examples (the synthetic Indian sets), so the model learned "Indian bank wording =
+scam".
+
+Fix: `ml/data/augment_indian_benign.py` generates 1,245 synthetic Indian benign messages from templates (OTPs in
+5 languages, bank/UPI alerts, deliveries, bills, official links, fraud-awareness notices). They are labelled
+`synthetic`, go to train/val only, and any message too similar to a golden case (character 5-gram Jaccard ≥ 0.5)
+is dropped, so the golden suite does not test its own training data. The real val/test split files were checked
+**byte-identical** before and after.
+
+| | Phase 3 model | Phase 4 model |
+|---|---|---|
+| golden benign SUSPICIOUS | 40/191 | 2/191 (known issues, below) |
+| real test FPR (flag) | 1.09% | 0.54% |
+| real test recall (flag) | 98.8% | 98.8% |
+| Phase 0 benign probes flagged by ML | 1/40 ("Amazon order" probe) | 0/40 |
+| Phase 0 scam probes missed by **ML alone** | 3/30 | **7/30** (worse) |
+| Phase 0 scam probes caught by the **engine** | 30/30 | 30/30 |
+
+The model is now weaker alone on some scam probes; the rules cover them end-to-end. This trade-off is accepted
+because a false alarm on every OTP would make the app useless, but it shows that the synthetic data moves the
+model, and only **real Indian SMS** can tell whether the balance is right.
+
+### 5.3 Golden suite (`shared/golden/golden_cases.jsonl`, 301 cases)
+Hand-written **test specifications**, not data (`origin: handwritten`; source: `shared/golden/make_golden.py`):
+191 benign (OTP, bank, UPI, delivery, reminders, bills, promos, personal chats incl. Hinglish/Hindi/Tamil, travel,
+government awareness, 30 official URLs, 10 messages with official links), 93 scam (KYC, UPI collect, electricity,
+customs, digital arrest, jobs, loans, lottery, OTP/PIN theft, remote access, challan, family emergency,
+reward/refund, SIM block, account phishing, 20 phishing URLs incl. defanged, homoglyph and wrapped) and
+17 edge cases (unsupported input, injected detector failures, zero-width/full-width tricks, Windows-1252 quotes).
+Every evidence object is validated against `shared/schema/evidence_v2.json`.
+
+**Result: 299/301 pass, 0 failures, 2 known issues (XFAIL), 0 benign HIGH_RISK.**
+Known issues are listed, not hidden; the runner reports XPASS when one gets fixed:
+- `benign.otp.16`: a Devanagari OTP message is SUSPICIOUS (ML high). No real Hindi benign SMS in training.
+- `benign.bank_alert.19`: "A login to your Kotak NetBanking was made from a new device … call 1860…" is SUSPICIOUS.
+
+I did not write templates that copy these two messages: that would make the suite pass without making the model
+better. The brief asks for 100%; this is **99.3% with 2 documented failures**.
+
+### 5.4 End-to-end on the held-out test sets
+
+| Set | n | Caught | HIGH_RISK | Benign false alarm (any non-safe) | Benign HIGH_RISK |
+|---|---|---|---|---|---|
+| Messages, real test (UK/SG SMS) | 80 scam / 736 benign | **98.8%** | 3.8% | **0.54%** (4) | **0** |
+| URLs, time-split test, all | 3,667 phish / 27,007 benign | **67.2%** | 2.9% | **0.17%** (47) | **1** |
+| — homepages | 2,070 / 23,039 | 70.8% | 2.1% | 0.16% | 1 |
+| — deep URLs | 1,597 / 3,968 | 62.6% | 3.8% | 0.28% | 0 |
+| Phase 0 probes (hand-written) | 30 scam / 40 benign | 100% | 80% | 0% | 0 |
+
+Acceptance (brief): 0 benign HIGH_RISK, FPR ≤ 2%, recall ≥ 90%.
+- **Messages: all three met** (on a non-Indian test set; Indian numbers need the real seed).
+- **URLs: FPR met; recall NOT met (67%); 1 benign HIGH_RISK.**
+  - The benign HIGH_RISK is `roberthood.net`: it was really reported to PhishTank before the cutoff and is also in
+    the benign source list. Two sources disagree; the feed row wins by design. Not patched.
+  - The misses are mostly foreign-brand phishing (Polish Allegro, Brazilian Bradesco, German, crypto) on new
+    domains with no brand from our 61-brand (India-focused) list, and free-hosting pages (`pages.dev`,
+    `onrender.com`). A lexical model cannot see these without the page; the realistic levers are a fresher feed
+    (the phone updates it) and more brands. Recall on Indian-brand phishing is not separately measurable yet.
+  - Only 2.9% of phishing reaches HIGH_RISK: most is caught by one unit (ML high, or one medium), which the
+    policy deliberately caps at SUSPICIOUS.
+- One phishing URL over 4 KB was UNSUPPORTED_INPUT (by design of the input cap).
+
+### 5.5 Fixes made in Phase 4 from the end-to-end results
+- **Windows-1252 quotes**: 5 real benign test SMS contained bytes 0x91–0x94 (smart quotes decoded as Latin-1),
+  which are C1 control codes, so they were rejected as UNSUPPORTED_INPUT. The engine now restores them
+  (`_repair_c1` in `core/engine.py`); true control characters are still rejected.
+- **Brand look-alike severity**: `url.brand_lookalike_domain` (critical) fired on 38 benign URLs over all 294k
+  labelled URLs (`apple-studies.com`, `9to5google.com`, `microsort.com` …) vs 1,089 phishing. It is now critical
+  only with corroboration: disguised spelling (`c0inbase`, punycode), a credential word in the rest of the host,
+  or a suspicious TLD (one-letter typos included). Otherwise it is the new medium check `url.brand_name_in_domain`.
+  Measured on all 294k labelled URLs: critical 253 phishing / 3 benign (was 1,089 / 38); medium 836 phishing /
+  35 benign. Medium is still flagged (SUSPICIOUS), so recall does not drop; benign HIGH_RISK does.
+  Remaining critical benign: `axosbank.com`, `microsoftonline.cn`, `seoyoutubepro.ru`.

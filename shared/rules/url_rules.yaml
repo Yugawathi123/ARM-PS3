@@ -23,12 +23,23 @@ checks:
         - "https://sbi-online-kyc.xyz/update"
         - "hxxps://amaz0n-security[.]com/login"
         - "http://echallan-parivahan.top"
+        - "http://boost-coinbase-verify.web.app/"
       negative:
+        - "https://apple-studies.com/"
         - "https://www.onlinesbi.sbi/"
         - "https://www.amazon.in/dp/B0CHX1W1XY"
         - "https://www.paypal.com/in/home"
         - "https://cybercrime.gov.in/Webform/Accept.aspx"
         - "https://en.wikipedia.org/wiki/Amazon_rainforest"
+
+  - id: url.brand_name_in_domain
+    severity: medium
+    fact: "The link's domain {etld1} contains the name {brand} but is not one of its official domains"
+    # brand_lookalike_domain without corroboration (no credential word, no suspicious TLD, no disguised letters):
+    # fan sites, news sites and the brand's own unlisted domains look like this too, so it is not proof
+    tests:
+      positive: ["https://apple-studies.com/", "https://www.microsort.com/"]
+      negative: ["https://www.apple.com/", "https://www.microsoft.com/"]
 
   - id: url.brand_in_subdomain
     severity: critical

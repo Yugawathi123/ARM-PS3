@@ -79,6 +79,17 @@ def rows_seed_synthetic():
                "origin": "synthetic", "lang": "en"}
 
 
+def rows_aug_benign():
+    """Synthetic Indian benign transactional messages (ml/data/augment_indian_benign.py): train/val only."""
+    p = DATA_SEED / "indian_benign_augmented.jsonl"
+    if not p.exists():
+        return
+    for line in open(p, encoding="utf-8"):
+        r = json.loads(line)
+        yield {"text": r["text"], "label_raw": "ham", "source": "aug_indian_benign", "origin": "synthetic",
+               "lang": "en", "category": r.get("category")}
+
+
 def rows_user_seed():
     for name, lab in (("indian_scam_seed.jsonl", "smishing"), ("indian_benign_seed.jsonl", "ham")):
         p = DATA / name
@@ -101,7 +112,7 @@ LABEL = {"ham": "not_scam", "smishing": "scam", "spam": "excluded"}
 def main():
     raw = []
     for fn in (rows_uci, rows_mishra, rows_indic14, rows_scamshield_synthetic, rows_carnageiron,
-               rows_seed_synthetic, rows_user_seed):
+               rows_seed_synthetic, rows_user_seed, rows_aug_benign):   # new sources go LAST: real splits stay fixed
         got = list(fn())
         print(f"{fn.__name__:28s} {len(got):6d}")
         raw += got
