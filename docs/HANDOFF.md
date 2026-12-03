@@ -27,7 +27,8 @@ Stale copies, safe for you to delete once you're happy:
 | — Move to C: | ✅ | Windows Gradle can't build from the WSL disk. Android builds and its parity test pass from `C:` |
 | 2 Data | ✅ **CHECKPOINT 2** | Messages: scam vs not_scam, 13,657 rows, test = 80 scam / 736 real benign. URLs: time-based test (phishing reported 2026-10-01 → 12-03), 27k real deep benign URLs from sitemaps |
 | 3 Train / calibrate / export detectors | ✅ **CHECKPOINT 3** | YAML rules (20 + 15 checks), message char-CNN (test recall 98.8%, FPR 1.09%), URL char-CNN (time-split recall 69%, FPR 0.17%), brand matcher, feed Bloom, `.pte` parity within 1e-5. `scripts/build_detectors.sh` |
-| 4 Policy + 300 golden cases | ⏳ next, waiting for "go Phase 4" | |
+| 4 Policy + 300 golden cases | ✅ **CHECKPOINT 4** | Policy v2 (7 rows, `policy.yaml`), engine + evidence v2, golden 299/301 (2 documented XFAIL, 0 benign HIGH_RISK). End-to-end: messages recall 98.8% / FPR 0.54%; URLs recall 67.2% / FPR 0.17% (URL recall target not met). Message model retrained with synthetic Indian benign |
+| 5 Llama | ⏳ next, waiting for "go Phase 5" | |
 | 5 Llama 3.2 1B on device (jobs A+B, validator) | – | 8 GB phone → the 1.7 GB 8da4w `.pte` is OK |
 | 6 Android app rewrite (+ Bug 2 fix) | – | |
 | 7 Evaluation + benchmarks | – | |
@@ -79,6 +80,13 @@ JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
   - thresholds by validation benign FPR ≤ 2% (flag) / 0.5% (high); URL thresholds count each site ≤ 5 URLs
   - digit runs capped at 4 in message encoding (long numbers had become a "scam" shortcut)
   - feed host keys only for dated reports < 12 months old, outside the Tranco top 1M
-- Phase 4 notes: the policy must use the ML bands (flag/high), not raw scores, since URL ECE on the time-split test
+- Phase 4 decisions (done):
+  - evidence from working detectors beats a detector failure (rows 2–5 before row 6)
+  - ML flag band alone → SUSPICIOUS; ML high = one evidence unit; all ML signals are one independence group
+  - input over 4096 UTF-8 bytes → UNSUPPORTED_INPUT; C1 bytes are repaired as Windows-1252 first
+  - golden cases that the models still fail are marked `known_issue` (XFAIL), never edited to pass
+  - synthetic Indian benign templates (`ml/data/augment_indian_benign.py`) go to train/val only
+  - brand look-alike is critical only with corroboration, otherwise medium `url.brand_name_in_domain`
+- Phase 3→4 notes: the policy must use the ML bands (flag/high), not raw scores, since URL ECE on the time-split test
   is 0.12 because the base rate differs. `url.brand_other_tld`, `url.suspicious_tld`, `url.shortener` and
   `url.user_content_host` are low severity and must not decide a verdict alone.

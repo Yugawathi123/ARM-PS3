@@ -1,10 +1,10 @@
 {
   "message_v2": {
     "n": 200,
-    "max_logit_diff": 7.62939453125e-06,
-    "max_prob_diff": 3.125571609585709e-07,
+    "max_logit_diff": 9.5367431640625e-06,
+    "max_prob_diff": 6.752006969645841e-07,
     "max_attr_diff": 1.9073486328125e-06,
-    "mean_logit_diff": 2.4144351482391358e-06,
+    "mean_logit_diff": 2.6097893714904783e-06,
     "pass": true,
     "pte": "message_v2.pte"
   },

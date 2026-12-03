@@ -1,0 +1,66 @@
+# YUGA policy v2 (arch 4.3). The ONLY place a verdict is decided. Loaded by core/policy_v2.py (and the Android
+# policy in Phase 6). Same input + same bundle versions = same verdict.
+#
+# Inputs: the signals of every detector, plus the list of detectors that failed.
+#   - rule signals carry a severity (low | medium | critical), never a probability
+#   - ML signals carry a calibrated score and a band: none | flag | high (thresholds in the model's .json)
+#   - a missing or empty detector output means "no evidence" - never risk
+#
+# Rows are checked top to bottom; the first row that matches decides. Row 4 is a transform, not a verdict:
+# it lowers ML-only evidence for links on the exact-eTLD+1 allowlist, then evaluation continues at row 5.
+version: "2.0.0"
+
+verdicts: [UNSUPPORTED_INPUT, HIGH_RISK, SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
+
+input_limits:
+  max_utf8_bytes: 4096          # arch 4.1: 4 KB cap. Longer input -> UNSUPPORTED_INPUT ("paste one message")
+  # control (Cc except tab/newline/CR), surrogate (Cs) or private-use (Co) characters -> unreadable/binary
+
+rows:
+  - row: 1
+    id: unsupported_input
+    when: "input is empty, longer than max_utf8_bytes, or contains control/surrogate/private-use characters"
+    verdict: UNSUPPORTED_INPUT
+
+  - row: 2
+    id: feed_hit
+    when: "any signal url.feed_hit"
+    verdict: HIGH_RISK
+
+  - row: 3
+    id: critical_rule
+    when: "any rule signal with severity critical (no allowlist overrides this)"
+    verdict: HIGH_RISK
+
+  - row: 4
+    id: allowlist_band_drop
+    when: "a link's registrable domain (eTLD+1) is exactly on the allowlist"
+    effect: >
+      the URL model's band for that link drops one step (high -> flag -> none). If the message has at least one
+      link and ALL its links are allowlisted, the message model's band also drops one step. Rules are never
+      lowered. Sender names are never allowlisted.
+
+  - row: 5
+    id: combined_signals
+    when: "count independent medium-strength units after row 4"
+    units: >
+      each medium rule signal is one unit, except that signals in the same independence group count once.
+      All ML signals together form ONE group: a high band anywhere is one unit, so ML alone can never reach
+      HIGH_RISK. Low signals are context only and never count.
+    verdict_if: {two_or_more_units: HIGH_RISK, one_unit: SUSPICIOUS, ml_flag_band_only: SUSPICIOUS}
+
+  - row: 6
+    id: detector_failure
+    when: "a detector raised an error, timed out or returned malformed output, and rows 2-5 found nothing"
+    verdict: INCONCLUSIVE        # never SAFE_UNVERIFIED (we did not finish looking), never HIGH_RISK
+
+  - row: 7
+    id: nothing_found
+    verdict: SAFE_UNVERIFIED     # "No threats found (not verified safe)"
+
+# Signals that describe the same evidence count once in row 5.
+independence_groups:
+  ml: [ml.message, ml.url]
+  threat_deadline: [msg.urgent_threat, msg.electricity_disconnect]
+  credential_link: [msg.credential_request_link, msg.reward_points_expiry]
+  brand_url: [url.brand_in_path, url.suspicious_tld_keyword, url.brand_name_in_domain]

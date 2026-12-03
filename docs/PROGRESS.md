@@ -133,4 +133,29 @@ training twice gives the same model. Full numbers: `docs/EVALUATION.md` §4.
   - recall on Indian scams (needs the real seed messages)
 - The app still ships the v1 models. It switches to v2 in Phase 6, after the Phase 4 policy.
 
-## Next: Phase 4, policy engine + 300 golden cases (waiting for OK at checkpoint 3)
+## Phase 4: Policy engine + golden suite (done, 2026-12-03, CHECKPOINT 4)
+- **Policy v2**: `shared/policy/policy.yaml` + `core/policy_v2.py`. Fixed 7-row precedence (feed → critical →
+  allowlist → independent evidence units → failure = INCONCLUSIVE → SAFE_UNVERIFIED). ML alone can never give
+  HIGH_RISK. `tests/test_policy.py`: 40/40.
+- **Engine v2**: `core/engine.py` runs every detector inside a failure guard and writes evidence v2
+  (`shared/schema/evidence_v2.json`: keyed HMAC, no aggregate score, rules = severity, ML = calibrated score + ECE
+  + band). Also `core/entities.py` (phones, UPI IDs, emails, amounts) and `core/ml_detectors.py`. v1
+  `core/analyze.py` is unchanged; the app switches in Phase 6.
+- **Golden suite**: 301 hand-written cases (191 benign, 93 scam, 17 edge), `tests/run_golden_v2.py`.
+  **299/301 pass, 2 known issues (XFAIL, documented), 0 benign HIGH_RISK.**
+- **What the golden suite found**: the Phase 3 message model flagged 40/191 everyday Indian messages (OTPs,
+  bank/UPI alerts, all official links). Fixed with 1,245 synthetic Indian benign templates (train/val only, real
+  test split unchanged, near-copies of golden cases dropped) and a retrain. Real test FPR 1.09% → 0.54%, recall
+  98.8% unchanged. Cost: the model alone misses 7/30 scam probes (was 3); the engine still catches 30/30.
+- **End-to-end** (`ml/eval/eval_end_to_end.py`):
+  - messages (real test): recall **98.8%**, false alarms **0.54%**, **0** benign HIGH_RISK → acceptance met
+  - URLs (time-split): recall **67.2%**, false alarms **0.17%**, **1** benign HIGH_RISK (`roberthood.net`, a real
+    PhishTank report) → **recall and 0-HIGH_RISK targets NOT met**; see EVALUATION §5.4
+- **Fixes**: Windows-1252 smart quotes no longer cause UNSUPPORTED_INPUT; brand look-alike is critical only with
+  corroboration (new medium check `url.brand_name_in_domain`; 199/199 rule checks).
+- `.pte` re-exported; parity within 1e-5; Kotlin unit tests 4/4. `scripts/build_detectors.sh` now also runs the
+  policy tests, golden suite and end-to-end evaluation.
+- **No CI yet**: models are gitignored, so a GitHub workflow cannot run the golden suite without either
+  committing the small model files (~2.5 MB) or building them in CI (needs the raw data). Decision for you.
+
+## Next: Phase 5, Llama 3.2 1B on device (waiting for OK at checkpoint 4)

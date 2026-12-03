@@ -139,6 +139,25 @@ class RuleEngine:
         return {"id": cid, "detector": "rules", "severity": c["severity"], "fact": fact, "span": None,
                 "url": info.raw, **({"brand_id": kw["brand_id"]} if "brand_id" in kw else {})}
 
+    def _lookalike_corroborated(self, info, f):
+        """A domain built on a brand name is CRITICAL only with corroboration: the brand is spelled with look-alike
+        characters (c0inbase, amaz0n, Cyrillic letters), or the rest of the host has a credential/action word
+        (login, verify, kyc ...), or the domain ends in a suspicious TLD. Without it (apple-studies.com,
+        9to5google.com, microsort.com) it is MEDIUM: measured on all 294k labelled URLs, critical 253 phishing vs
+        3 benign, medium 836 vs 35 (docs/EVALUATION.md 5.5)."""
+        tld = info.host_ascii.rsplit(".", 1)[-1] if "." in info.host_ascii else ""
+        if tld in self.suspicious_tlds or info.punycode or info.mixed_script:
+            return True
+        raws = [t[3] for b in brands.load_brands() if b.brand_id == f["brand_id"] for t in b.tokens]
+        if f["how"] == "brand_plus_words" and not any(r and r in info.label for r in raws):
+            return True     # matched only through the confusable skeleton: deliberately disguised spelling
+        rest = info.label
+        for r in raws:
+            if r:
+                rest = rest.replace(r, "-")
+        rest += "." + info.subdomain
+        return any(k in rest for k in self.url_keywords)
+
     def url_signals(self, info, feed=None):
         if not info.valid:
             return []
@@ -146,7 +165,10 @@ class RuleEngine:
         if feed is not None and bloom_lookup(feed, info):
             out.append(self._url_signal("url.feed_hit", info))
         for f in brands.match(info)[:1]:
-            out.append(self._url_signal("url." + f["check"], info, brand=f["brand"], brand_id=f["brand_id"]))
+            cid = "url." + f["check"]
+            if cid == "url.brand_lookalike_domain" and not self._lookalike_corroborated(info, f):
+                cid = "url.brand_name_in_domain"
+            out.append(self._url_signal(cid, info, brand=f["brand"], brand_id=f["brand_id"]))
         if info.mixed_script:
             out.append(self._url_signal("url.mixed_script_host", info))
         if info.is_ip:

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yuga.local/schema/evidence/v2.json",
+  "title": "YUGA evidence v2 (arch 5)",
+  "description": "One analysis. No aggregate risk score: rules carry a severity, ML signals a calibrated score with its measured ECE. The raw input is never stored here; input_hmac_sha256 is keyed with a per-install key so short inputs such as OTP messages cannot be brute-forced from it.",
+  "type": "object",
+  "required": ["schema_version", "event_id", "created_at_ms", "source", "input_hmac_sha256", "input_type", "entities",
+               "signals", "detectors", "policy", "explanation", "latency_ms", "bundle_versions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0.0"},
+    "event_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "created_at_ms": {"type": "integer", "minimum": 0},
+    "source": {
+      "type": "object", "required": ["type"], "additionalProperties": false,
+      "properties": {"type": {"enum": ["paste", "share", "process_text", "test"]}}
+    },
+    "input_hmac_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "input_type": {"enum": ["message", "url", "unsupported"]},
+    "entities": {
+      "type": "object",
+      "properties": {
+        "urls": {"type": "array", "items": {
+          "type": "object", "required": ["url", "canonical", "etld1", "allowlisted", "official"],
+          "properties": {"url": {"type": "string"}, "canonical": {"type": "string"}, "etld1": {"type": "string"},
+                         "allowlisted": {"type": "boolean"}, "official": {"type": "boolean"}}}},
+        "phones": {"type": "array", "items": {"type": "string"}},
+        "upi_ids": {"type": "array", "items": {"type": "string"}},
+        "emails": {"type": "array", "items": {"type": "string"}},
+        "amounts": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "signals": {"type": "array", "items": {"$ref": "#/$defs/signal"}},
+    "detectors": {"type": "array", "items": {
+      "type": "object", "required": ["id", "status", "latency_ms"],
+      "properties": {"id": {"type": "string"}, "status": {"enum": ["ok", "error", "timeout"]},
+                     "latency_ms": {"type": "number"}, "error": {"type": "string"}}}},
+    "policy": {
+      "type": "object", "required": ["verdict", "rule_row", "rule_id", "reason", "policy_version"],
+      "properties": {
+        "verdict": {"enum": ["UNSUPPORTED_INPUT", "HIGH_RISK", "SUSPICIOUS", "INCONCLUSIVE", "SAFE_UNVERIFIED"]},
+        "rule_row": {"type": "integer", "minimum": 1, "maximum": 7},
+        "rule_id": {"type": "string"}, "reason": {"type": "string"}, "policy_version": {"type": "string"},
+        "counted": {"type": "array", "items": {"type": "string"}},
+        "ml_bands": {"type": "object"}
+      }
+    },
+    "explanation": {
+      "type": "object", "required": ["status", "text"],
+      "properties": {
+        "status": {"enum": ["validated", "rejected_ids", "rejected_entities", "rejected_wording", "timeout", "oom",
+                            "not_run", "template"]},
+        "text": {"type": ["string", "null", "object"]}
+      }
+    },
+    "latency_ms": {"type": "object", "required": ["total"], "properties": {"total": {"type": "number"}}},
+    "bundle_versions": {"type": "object", "required": ["schema", "policy"]}
+  },
+  "$defs": {
+    "signal": {
+      "type": "object", "required": ["id", "detector", "fact"],
+      "properties": {
+        "id": {"type": "string"}, "detector": {"type": "string"}, "fact": {"type": "string"},
+        "span": {"type": ["array", "null"], "items": {"type": "integer"}},
+        "url": {"type": ["string", "null"]},
+        "severity": {"enum": ["low", "medium", "critical"]},
+        "calibrated_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "calibration_ece": {"type": ["number", "null"]},
+        "band": {"enum": ["flag", "high"]}
+      },
+      "oneOf": [
+        {"required": ["severity"], "not": {"required": ["calibrated_score"]}},
+        {"required": ["calibrated_score", "calibration_ece", "band"], "not": {"required": ["severity"]}}
+      ]
+    }
+  }
+}
