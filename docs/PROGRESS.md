@@ -166,4 +166,23 @@ training twice gives the same model. Full numbers: `docs/EVALUATION.md` §4.
 - Attribution tie cut-off replaced by a ramp (parity was failing on attributions); parity passes, Kotlin 4/4.
 - CI workflow `.github/workflows/tests.yml` written and dry-run on a clean CPU-only checkout; not pushed.
 
-## Next: Phase 5, Llama 3.2 1B on device (waiting for OK)
+## Phase 5: Llama 3.2 1B explanation layer (done, 2026-12-04, CHECKPOINT 5)
+- `core/explain_v2.py`: signal cards → prompt, template, validator; `shared/llm/` action catalog (10 actions, fixed
+  text + links incl. 1930 / cybercrime.gov.in / Sanchar Saathi Chakshu) and system prompt. Evidence v2 explanation
+  statuses extended (`rejected_json`, `rejected_length`, `rejected_ungrounded`, `error`).
+- **Guided JSON generation** (`ml/llm/llama_pte.py`): the runner writes the JSON structure and the start of the
+  headline; Llama writes the rest of the headline (job A) and picks actions from the verdict's offer list (job B).
+  JSON valid 64/64 on the held-out warnings (prompt-only JSON: 6-63%).
+- Llama-written reasons switched off (`LLM_REASONS`): 14/64 were wrong or misleading in a hand review. Reasons shown
+  are the fixed facts.
+- Hand review of the final headlines: 39/64 claimed something no signal says (mostly "OTP"). New grounding check
+  (`rejected_ungrounded`) rejects exactly those → 25/64 Llama headlines shown, the rest keep the template.
+  Designed after seeing the test split; needs fresh data to confirm.
+- PC latency: 1.9 s median with KV prefix cache; Android 1.4.0 two-call flow 6.7 s median / 8.6 s p95 (over the
+  8 s deadline sometimes); single-prefill 3.7 s. **No phone measurement yet.**
+- Kotlin `threat/v2/llm/` (validator, prompt, strict JSON, `LlmEngineV2` with lazy load, `onTrimMemory` release,
+  8 s deadline); `LlmFixtureParityTest` = Python on 296 prompts + 672 validator fixtures. Kotlin unit tests 7/7.
+- `scripts/export_llama.sh` records the `.pte` build and sha256. SpinQuant not used (gated download).
+- Details: docs/EVALUATION.md §6.
+
+## Next: Phase 6, Android app rewrite (waiting for OK)

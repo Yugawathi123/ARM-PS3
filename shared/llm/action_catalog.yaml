@@ -1,0 +1,73 @@
+# YUGA Action Catalog (arch 4.4). Llama job B may only pick action ids from here, and only ids allowed for the
+# verdict. The app always shows the FIXED text below, never text written by Llama.
+# link: what the button opens. tel: and https: links are real deep links. A normal Android app cannot delete an SMS
+# or block a sender for the user (only the default SMS app can), so those actions are instructions (link: null).
+# prompt: the short label Llama sees (keeps the prompt small). Before changing a URL, check it on the official site.
+version: "1.0.0"
+
+actions:
+  - id: dont_click
+    prompt: "don't open the link or reply"
+    text: "Don't open the link or reply to the message."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: never_share_otp
+    prompt: "never share OTP, PIN or password"
+    text: "Never share an OTP, PIN, CVV or password with anyone, even someone who says they are from your bank."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS, INCONCLUSIVE]
+  - id: delete_message
+    prompt: "delete the message"
+    text: "Delete the message in your messages app."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: block_sender
+    prompt: "block the sender"
+    text: "Block the sender in your messages app."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: open_official_app
+    prompt: "check only in the official app or website"
+    text: "Check your account only in the official app or on the official website you already use, not through this message."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
+  - id: call_1930
+    prompt: "call helpline 1930 if money was lost"
+    text: "If you have lost money, call the cyber fraud helpline 1930 at once."
+    link: "tel:1930"
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: report_cybercrime
+    prompt: "report on cybercrime.gov.in"
+    text: "Report it on the National Cyber Crime Reporting Portal, cybercrime.gov.in."
+    link: "https://cybercrime.gov.in"
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: report_chakshu
+    prompt: "report on Sanchar Saathi (Chakshu)"
+    text: "Report the fraud message or call on Sanchar Saathi (Chakshu)."
+    link: "https://sancharsaathi.gov.in"
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: check_with_sender
+    prompt: "contact the sender through a trusted number or app"
+    text: "If you are unsure, contact the person or company directly using a number or app you already trust."
+    link: null
+    verdicts: [SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
+  - id: try_again
+    prompt: "try the check again later"
+    text: "Some checks could not run. Try again, and stay careful with links and payment requests until then."
+    link: null
+    verdicts: [INCONCLUSIVE]
+
+# offer: the actions Llama may choose from (at most 4, most relevant first). A 1B model shown all 8 allowed actions
+# copied most of them (Phase 5 dev run), so job B picks from this shorter list. The app can still show the others.
+offer:
+  HIGH_RISK: [dont_click, never_share_otp, call_1930, report_cybercrime]
+  SUSPICIOUS: [dont_click, check_with_sender, open_official_app, never_share_otp]
+  INCONCLUSIVE: [try_again, never_share_otp, open_official_app, check_with_sender]
+  SAFE_UNVERIFIED: [check_with_sender, open_official_app]
+
+# What the template explainer shows. First ids come first.
+defaults:
+  HIGH_RISK: [dont_click, never_share_otp, call_1930]
+  SUSPICIOUS: [dont_click, check_with_sender, open_official_app]
+  INCONCLUSIVE: [try_again, never_share_otp]
+  SAFE_UNVERIFIED: [check_with_sender]

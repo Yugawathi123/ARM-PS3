@@ -29,6 +29,7 @@ jobs:
       - run: python tests/test_url_normalize.py
       - run: python tests/test_rules.py
       - run: python tests/test_policy.py
+      - run: python tests/test_explain_v2.py
 
   golden:
     runs-on: ubuntu-22.04

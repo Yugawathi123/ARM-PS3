@@ -28,6 +28,7 @@ $ET ml/common/export_pte.py --model message_v2 url_v2 2>&1 | grep -E '^(message|
 $PY ml/eval/parity_test.py
 $PY ml/eval/eval_detectors.py >/dev/null
 $PY tests/test_policy.py
+$PY tests/test_explain_v2.py
 $PY shared/golden/make_golden.py
 $PY tests/run_golden_v2.py
 $PY ml/eval/eval_end_to_end.py

@@ -48,8 +48,8 @@
     "explanation": {
       "type": "object", "required": ["status", "text"],
       "properties": {
-        "status": {"enum": ["validated", "rejected_ids", "rejected_entities", "rejected_wording", "timeout", "oom",
-                            "not_run", "template"]},
+        "status": {"enum": ["validated", "rejected_json", "rejected_length", "rejected_ids", "rejected_entities", "rejected_ungrounded",
+                            "rejected_wording", "timeout", "oom", "error", "not_run", "template"]},
         "text": {"type": ["string", "null", "object"]}
       }
     },
