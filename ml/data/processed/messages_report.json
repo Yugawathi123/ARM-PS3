@@ -6,28 +6,34 @@
     "hf_scamshield_synthetic": 3720,
     "hf_carnageiron": 2272,
     "seed_india_synthetic": 20,
+    "user_real_india": 32,
     "aug_indian_benign": 1245
   },
-  "exact_duplicates_removed": 18138,
+  "exact_duplicates_removed": 18139,
   "label_conflicts_dropped": {},
   "near_duplicate_groups_with_2plus": 1145,
   "rows_in_near_duplicate_groups": 4746,
   "synthetic_dropped_as_near_copy_of_heldout": {},
-  "final_rows": 14642,
+  "final_rows": 14673,
   "by_split_label": {
     "test": {
       "excluded": 77,
       "not_scam": 736,
       "scam": 80
     },
+    "test_india": {
+      "excluded": 0,
+      "not_scam": 9,
+      "scam": 0
+    },
     "train": {
       "excluded": 942,
-      "not_scam": 8219,
+      "not_scam": 8227,
       "scam": 2325
     },
     "val": {
       "excluded": 236,
-      "not_scam": 1609,
+      "not_scam": 1623,
       "scam": 418
     }
   },
@@ -37,15 +43,20 @@
       "real": 893,
       "synthetic": 0
     },
+    "test_india": {
+      "mixed": 0,
+      "real": 9,
+      "synthetic": 0
+    },
     "train": {
       "mixed": 1721,
-      "real": 4107,
-      "synthetic": 5658
+      "real": 4129,
+      "synthetic": 5644
     },
     "val": {
       "mixed": 378,
       "real": 878,
-      "synthetic": 1007
+      "synthetic": 1021
     }
   },
   "by_source_label": {
@@ -83,6 +94,11 @@
       "excluded": 333,
       "not_scam": 4499,
       "scam": 267
+    },
+    "user_real_india": {
+      "excluded": 0,
+      "not_scam": 31,
+      "scam": 0
     }
   },
   "train_by_script_label": {
@@ -103,7 +119,7 @@
     },
     "hi": {
       "excluded": 0,
-      "not_scam": 685,
+      "not_scam": 691,
       "scam": 541
     },
     "kn": {
@@ -113,7 +129,7 @@
     },
     "latin": {
       "excluded": 942,
-      "not_scam": 6155,
+      "not_scam": 6152,
       "scam": 864
     },
     "ml": {
@@ -133,14 +149,14 @@
     },
     "ta": {
       "excluded": 0,
-      "not_scam": 22,
+      "not_scam": 31,
       "scam": 16
     },
     "te": {
       "excluded": 0,
-      "not_scam": 26,
+      "not_scam": 22,
       "scam": 18
     }
   },
-  "user_real_india_rows": 0
+  "user_real_india_rows": 31
 }

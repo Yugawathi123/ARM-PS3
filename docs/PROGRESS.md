@@ -158,4 +158,12 @@ training twice gives the same model. Full numbers: `docs/EVALUATION.md` §4.
 - **No CI yet**: models are gitignored, so a GitHub workflow cannot run the golden suite without either
   committing the small model files (~2.5 MB) or building them in CI (needs the raw data). Decision for you.
 
-## Next: Phase 5, Llama 3.2 1B on device (waiting for OK at checkpoint 4)
+### Phase 4 follow-up (after checkpoint 4)
+- Imported 31 real RBI awareness messages (en/hi/ta) from `SAMPLE_MESSAGES/`; split by topic: 22 train,
+  9 held out. Held-out false alarms 2/9 → **0/9**; real test unchanged (98.8% / 0.54%).
+- Seed study (3 seeds): ~3 Indian OTP/bank golden cases flip with the seed; kept seed 42 (best val loss);
+  golden 298/301 with 3 documented XFAIL, 0 failures.
+- Attribution tie cut-off replaced by a ramp (parity was failing on attributions); parity passes, Kotlin 4/4.
+- CI workflow `.github/workflows/tests.yml` written and dry-run on a clean CPU-only checkout; not pushed.
+
+## Next: Phase 5, Llama 3.2 1B on device (waiting for OK)

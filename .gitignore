@@ -35,3 +35,6 @@ android/android-assets/
 
 # Phase 2 processed URL rows (72 MB): rebuilt from raw by ml/data/build_urls.py
 ml/data/processed/urls.jsonl
+
+# Your original sample files stay local; their parsed text is in ml/data/indian_benign_seed.jsonl
+SAMPLE_MESSAGES/

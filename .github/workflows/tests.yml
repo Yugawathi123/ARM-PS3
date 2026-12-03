@@ -1,0 +1,57 @@
+# YUGA automatic tests (brief Phase 4: the golden suite runs in CI).
+# fast-tests: rules, URL normaliser, policy - no trained models needed, runs on every push / pull request.
+# golden:     the 301-case golden suite through the full engine. It needs the trained model files
+#             (ml/models/{message,url}_v2/{model.pt,spec.json,calibration.json}, artifacts/android/feed.bloom).
+#             If they are not committed, the job says so and fails loudly instead of skipping silently.
+# CPU only: GitHub's free runners have no GPU; the models load with map_location="cpu".
+# No secrets or tokens are used. No user data leaves the runner.
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  fast-tests:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          grep -v '^torch==' requirements.txt > /tmp/req.txt
+          pip install -r /tmp/req.txt
+          pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python tests/test_url_normalize.py
+      - run: python tests/test_rules.py
+      - run: python tests/test_policy.py
+
+  golden:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the model files are in the repository
+        run: |
+          missing=0
+          for f in ml/models/message_v2/model.pt ml/models/message_v2/spec.json ml/models/message_v2/calibration.json \
+                   ml/models/url_v2/model.pt ml/models/url_v2/spec.json ml/models/url_v2/calibration.json \
+                   artifacts/android/feed.bloom; do
+            [ -f "$f" ] || { echo "::error::missing $f (models are not committed; see docs/HANDOFF.md, CI)"; missing=1; }
+          done
+          exit $missing
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          grep -v '^torch==' requirements.txt > /tmp/req.txt
+          pip install -r /tmp/req.txt
+          pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Golden suite (must pass; known issues are listed as XFAIL)
+        run: python tests/run_golden_v2.py

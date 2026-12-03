@@ -16,7 +16,9 @@ Encoding (the preprocessing spec; Kotlin implements the same, see ml/preprocessi
 Architecture (logit = exact sum of per-character attributions + bias):
   embedding -> conv(k1) + ReLU -> {conv(k) + ReLU for k in branches} -> masked global max-pool -> linear -> logit
 Because the head is linear on max-pooled features, each filter's contribution w_f * max_t h_f(t) belongs to the
-position where the max was reached (shared equally among positions within TIE_EPS of it). That gives a per-character attribution whose
+position where the max was reached. Positions close to the max share it through a linear ramp: weight 1 at the max,
+falling to 0 at TIE_EPS below it. (A hard cut-off made parity fragile: a position sitting right at the cut-off was
+counted by PyTorch but not by XNNPACK after ~1e-6 rounding; with a 1e-2 ramp that rounding moves a share by ~0.01%.) That gives a per-character attribution whose
 sum is exactly logit - bias. Each position stands for the window of characters around it (receptive field
 radius k//2 + k1//2), so the app sums attributions per word to highlight evidence.
 """
@@ -28,7 +30,7 @@ import torch.nn.functional as F
 
 PAD, UNK = 0, 1
 NEG = 1e4
-TIE_EPS = 1e-4   # positions within this of the max share the contribution (robust to kernel rounding)
+TIE_EPS = 1e-2   # ramp width: positions within this of the max share the contribution (robust to kernel rounding)
 
 
 def encode(text, spec):
@@ -108,7 +110,7 @@ class CharCNN(nn.Module):
             hm = h.amax(dim=-1)                                      # (B,C)
             pooled.append(hm)
             contrib = hm * w[i * c2:(i + 1) * c2]                    # (B,C)
-            at = (h >= hm.unsqueeze(-1) - TIE_EPS).to(torch.float32)  # positions at the max (within TIE_EPS)
+            at = torch.clamp(1.0 - (hm.unsqueeze(-1) - h) / TIE_EPS, min=0.0)  # 1 at the max, 0 at TIE_EPS below
             at = at / at.sum(dim=-1, keepdim=True)
             attr = attr + (at * contrib.unsqueeze(-1)).sum(dim=1)    # (B,L)
         logit = self.head(torch.cat(pooled, dim=1)).squeeze(-1)

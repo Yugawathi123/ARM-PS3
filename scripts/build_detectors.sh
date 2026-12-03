@@ -17,6 +17,7 @@ $PY ml/url_model/build_feed_bloom.py --cutoff 2026-10-01 --out ml/models/url_v2/
 $PY ml/url_model/build_feed_bloom.py --out artifacts/android/feed.bloom >/dev/null
 if [[ "${SKIP_TRAIN:-0}" != "1" ]]; then
   $PY ml/data/augment_indian_benign.py              # synthetic Indian benign -> train/val only
+  [[ -d SAMPLE_MESSAGES ]] && $PY ml/data/import_sample_messages.py >/dev/null   # your real messages
   $PY ml/data/build_messages.py >/dev/null          # real val/test splits are unchanged by it (new source goes last)
   $PY ml/message_model/train_cnn.py
   $PY ml/url_model/train_cnn.py
