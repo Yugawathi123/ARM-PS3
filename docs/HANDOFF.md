@@ -1,0 +1,78 @@
+# YUGA: Handoff (read this first in a new session)
+
+Last updated: 2026-12-03, after **Phase 2 / CHECKPOINT 2**.
+
+## Where things are
+| What | Where |
+|---|---|
+| Repo (the only working copy) | `C:\Users\yuga\YUGA` = `/mnt/c/Users/yuga/YUGA` in WSL. Branch **`restructure-v2`** (not pushed, not merged) |
+| Python env (training, tests) | `.venv` in the repo → symlink to `~/.venvs/yuga` in WSL (torch CUDA, sklearn) |
+| ExecuTorch export env (Phase 3/5) | `~/et-env` in WSL (ExecuTorch 1.4.0, torch 2.13 CPU) |
+| ExecuTorch checkout + Llama `.pte` | `~/executorch/llama3_2_1b_8da4w.pte` (1.7 GB), `..._emb.pte` (0.8 GB) |
+| Meta Llama weights (HF cache) | `~/.cache/huggingface` (needs your HF licence to re-download; keep) |
+| Android project | `C:\Users\yuga\YUGA\android`. Open this folder in Android Studio |
+| Brief / architecture | `docs/BUILD_BRIEF.md`, `docs/ARCHITECTURE.md`; original Word doc in `Documents\` |
+| Audit, data card, log | `docs/AUDIT.md`, `docs/EVALUATION.md`, `docs/PROGRESS.md` |
+| Phone | OPPO A79 5G (CPH2553), **8 GB RAM**, ColorOS, MediaTek |
+
+Stale copies, safe for you to delete once you're happy:
+- `~/ARM-Cybersecurity-Assistant` (WSL)
+- `C:\Users\yuga\AndroidStudioProjects\MyApplication`
+
+## Phase status
+| Phase | Status | Key result |
+|---|---|---|
+| 0 Audit | ✅ | **Bug 1** (over-flagging): Python and the app are identical, so there is no train/serve skew. Causes: a spam-trained model, a low threshold (0.28), a policy where one ML signal decides, rules that are too broad ("today", "PIN code"), and a URL model trained only on homepages. **Bug 2** ("risky app" popup): YUGA has no app-scan code; it is the OPPO/ColorOS (or Play Protect) install scanner, fixed in Phase 6 with a real app ID, name and signing |
+| 1 Restructure | ✅ | `core/` (Python engine), `ml/`, `shared/`, `android/`, `scripts/`, `archive/`. No behaviour change (verified byte-identical) |
+| — Move to C: | ✅ | Windows Gradle can't build from the WSL disk. Android builds and its parity test pass from `C:` |
+| 2 Data | ✅ **CHECKPOINT 2** | Messages: scam vs not_scam, 13,657 rows, test = 80 scam / 736 real benign. URLs: time-based test (phishing reported 2026-10-01 → 12-03), 27k real deep benign URLs from sitemaps |
+| 3 Train / calibrate / export detectors | ⏳ next, waiting for "go Phase 3" | |
+| 4 Policy + 300 golden cases | – | |
+| 5 Llama 3.2 1B on device (jobs A+B, validator) | – | 8 GB phone → the 1.7 GB 8da4w `.pte` is OK |
+| 6 Android app rewrite (+ Bug 2 fix) | – | |
+| 7 Evaluation + benchmarks | – | |
+
+## Your to-dos
+1. **Add real messages** (most important; the acceptance metrics can't be measured on Indian SMS without them).
+   One JSON line per message, masked, in:
+   - `ml/data/indian_scam_seed.jsonl`: real scams
+   - `ml/data/indian_benign_seed.jsonl`: real everyday messages (OTPs, bank alerts, deliveries, chats)
+
+   Then run `.venv/bin/python ml/data/build_messages.py`. These rows go to the `test_india` split.
+2. Optional, to free space on C:: compact the WSL disk (stops WSL). In PowerShell as Administrator:
+   `wsl --shutdown`, then `diskpart` →
+   `select vdisk file="C:\Users\yuga\AppData\Local\wsl\{ece583d2-7cb4-46ea-b53b-b79fc81d4086}\ext4.vhdx"` →
+   `attach vdisk readonly` → `compact vdisk` → `detach vdisk` → `exit`.
+3. **Don't delete WSL Ubuntu.** The Python env, ExecuTorch, the Llama files and Claude Code all live there.
+
+## Resume in a new terminal
+```bash
+cd /mnt/c/Users/yuga/YUGA
+git status && git log --oneline | head -5        # expect a clean tree on restructure-v2
+claude
+```
+First message to Claude:
+> Read docs/HANDOFF.md, docs/BUILD_BRIEF.md and docs/PROGRESS.md. We are at CHECKPOINT 2. Go Phase 3.
+
+## Useful commands
+```bash
+.venv/bin/python tests/run_golden.py             # current engine golden cases (13)
+.venv/bin/python tests/test_preprocessing.py     # data/engine normalisation parity
+.venv/bin/python ml/eval/repro/repro_harness.py  # Python vs last Android build, 70 probe messages/URLs
+SKIP_TRAIN=1 scripts/build_all.sh                # rebuild datasets, export current models, copy into android/, test
+scripts/fetch_raw_data.sh                        # re-download raw data (hash-checked); REFRESH_FEEDS=1 for new feed snapshots
+# Android build + unit tests from WSL (or just use Android Studio on C:\Users\yuga\YUGA\android):
+JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
+  cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
+```
+
+## Decisions already made (don't re-ask)
+- Repo on `C:`. `.venv` symlinked to `~/.venvs/yuga`. `core.fileMode=false`. `.gitattributes` pins line endings.
+- Raw data is untracked (hashes in `ml/data/raw_manifest.json`). `ml/data/processed/urls.jsonl` (72 MB) is gitignored.
+- Generic "spam" is neither scam nor not-scam. Synthetic and mixed data is never used for testing.
+- ScamShield's machine-labelled "real" rows are not used. Smishtank (404) and SMISH_DT (no licence) are not used.
+- The app package will get a real ID and name in Phase 6, for example `in.yuga.threatassistant`.
+- Phase 3 notes:
+  - cap per-domain weight in URL training (`q-r.to`, `ead.me` and `bit.ly` dominate)
+  - report FPR on **deep** benign URLs separately
+  - choose the threshold by benign FPR ≤ 2%, not by F1
