@@ -1,0 +1,70 @@
+# Brands that scammers impersonate, for the URL look-alike matcher (core/url/brands.py, arch 4.2).
+# Hand-maintained. official = registrable domains (eTLD+1) the brand really uses; an entry starting with "."
+# is an official suffix (".sbi" = any domain under the .sbi brand TLD, ".gov.in" = any Indian govt domain).
+# tokens = what a scam domain borrows. Tokens of 5+ characters are also matched as typos/substrings;
+# shorter tokens only as a whole hyphen-separated part or a whole subdomain label. A token starting with "=" is an
+# ordinary word as well ("finance" is one typo from binance), so it is only matched as a whole part, never as a
+# substring or a typo. Typo distance uses the token's real length.
+# Before adding a domain to "official", check it on the brand's own website.
+brand_id,name,category,official,tokens
+sbi,State Bank of India,bank_in,sbi.co.in onlinesbi.sbi sbi.bank.in sbicard.com sbilife.co.in sbimf.com sbigeneral.in .sbi,sbi onlinesbi yonosbi =statebank statebankofindia
+hdfc,HDFC Bank,bank_in,hdfcbank.com hdfc.bank.in hdfc.com hdfclife.com hdfcergo.com hdfcfund.com hdfcsec.com,hdfc hdfcbank
+icici,ICICI Bank,bank_in,icicibank.com icici.bank.in icicidirect.com iciciprulife.com icicilombard.com,icici icicibank
+axis,Axis Bank,bank_in,axisbank.com axis.bank.in axisdirect.in axismf.com,axisbank
+kotak,Kotak Mahindra Bank,bank_in,kotak.com kotak.bank.in kotak811.com kotaksecurities.com,kotak kotak811 kotakbank
+pnb,Punjab National Bank,bank_in,pnbindia.in pnb.bank.in netpnb.com,pnb pnbindia netpnb
+bob,Bank of Baroda,bank_in,bankofbaroda.in bankofbaroda.com bankofbaroda.bank.in,bankofbaroda barodabank
+canara,Canara Bank,bank_in,canarabank.com canarabank.in canarabank.bank.in,canarabank
+union,Union Bank of India,bank_in,unionbankofindia.co.in unionbankofindia.bank.in,unionbank unionbankofindia
+indusind,IndusInd Bank,bank_in,indusind.com indusind.bank.in,indusind indusindbank
+yes,Yes Bank,bank_in,yesbank.in yesbank.bank.in,=yesbank
+idfc,IDFC FIRST Bank,bank_in,idfcfirstbank.com idfcfirst.bank.in,idfcfirst idfcfirstbank
+boi,Bank of India,bank_in,bankofindia.co.in bankofindia.bank.in,bankofindia
+federal,Federal Bank,bank_in,federalbank.co.in federalbank.bank.in,federalbank
+paytm,Paytm,upi,paytm.com paytm.in paytmbank.com paytmmoney.com paytmpayments.com,paytm
+phonepe,PhonePe,upi,phonepe.com,phonepe
+gpay,Google Pay,upi,google.com google.co.in,gpay googlepay
+bhim,BHIM / NPCI,upi,npci.org.in bhimupi.org.in,bhim bhimupi npci
+cred,CRED,upi,cred.club,credclub
+mobikwik,MobiKwik,upi,mobikwik.com,mobikwik
+amazon,Amazon,ecommerce,amazon.in amazon.com amazon.co.uk amazon.de amazon.ae amazon.jobs amazonpay.in amazonaws.com media-amazon.com amazon.dev aws.dev a2z.com,=amazon amazonpay
+flipkart,Flipkart,ecommerce,flipkart.com fkrt.it,flipkart
+myntra,Myntra,ecommerce,myntra.com,=myntra
+meesho,Meesho,ecommerce,meesho.com,meesho
+jio,Jio,telecom,jio.com jiomart.com jiocinema.com jiosaavn.com jiohotstar.com,jio myjio reliancejio
+airtel,Airtel,telecom,airtel.in airtel.com airtelxstream.in,airtel
+vi,Vodafone Idea,telecom,myvi.in vodafoneidea.com,vodafone vodafoneidea
+bsnl,BSNL,telecom,bsnl.co.in bsnl.in,bsnl
+irctc,IRCTC,govt_in,irctc.co.in irctc.com .gov.in .nic.in,irctc
+indiapost,India Post,govt_in,indiapost.gov.in .gov.in .nic.in,indiapost
+incometax,Income Tax Department,govt_in,incometax.gov.in incometaxindia.gov.in .gov.in .nic.in,incometax incometaxindia itrefund
+uidai,UIDAI / Aadhaar,govt_in,uidai.gov.in .gov.in .nic.in,uidai aadhaar aadhar
+epfo,EPFO,govt_in,epfindia.gov.in .gov.in .nic.in,epfo epfindia
+parivahan,Parivahan / e-Challan,govt_in,parivahan.gov.in .gov.in .nic.in,parivahan echallan
+rbi,Reserve Bank of India,govt_in,rbi.org.in .gov.in,rbi rbiindia
+digilocker,DigiLocker,govt_in,digilocker.gov.in .gov.in,digilocker
+delhivery,Delhivery,delivery,delhivery.com,delhivery
+bluedart,Blue Dart,delivery,bluedart.com,bluedart
+dtdc,DTDC,delivery,dtdc.in dtdc.com,dtdc
+paypal,PayPal,global,paypal.com paypal.me paypalobjects.com paypal-community.com,paypal
+apple,Apple,global,apple.com icloud.com apple.news,apple =icloud =appleid
+microsoft,Microsoft,global,microsoft.com live.com office.com microsoftonline.com outlook.com office365.com sharepoint.com onedrive.com azure.com bing.com msn.com,microsoft office365 microsoftonline onedrive sharepoint
+google,Google,global,google.com google.co.in youtube.com gmail.com googleusercontent.com gstatic.com googleapis.com goo.gl g.co forms.gle withgoogle.com googlesyndication.com googletagmanager.com google-analytics.com doubleclick.net googlevideo.com ytimg.com youtu.be blogger.com googleblog.com,google gmail youtube
+netflix,Netflix,global,netflix.com nflxext.com nflximg.net netflix.net,netflix
+meta,Meta / Facebook,global,facebook.com fb.com fbcdn.net messenger.com meta.com fb.me,facebook
+instagram,Instagram,global,instagram.com cdninstagram.com,instagram
+whatsapp,WhatsApp,global,whatsapp.com whatsapp.net wa.me,whatsapp
+telegram,Telegram,global,telegram.org t.me telegram.me,=telegram
+dhl,DHL,global,dhl.com dhl.de dhl.co.in,dhl
+fedex,FedEx,global,fedex.com,fedex
+ups,UPS,global,ups.com,ups
+usps,USPS,global,usps.com,usps
+chase,Chase,global,chase.com jpmorganchase.com,chasebank
+wellsfargo,Wells Fargo,global,wellsfargo.com,wellsfargo
+bofa,Bank of America,global,bankofamerica.com,bankofamerica
+coinbase,Coinbase,global,coinbase.com,coinbase
+binance,Binance,global,binance.com,=binance
+linkedin,LinkedIn,global,linkedin.com lnkd.in,linkedin
+adobe,Adobe,global,adobe.com,adobe
+docusign,DocuSign,global,docusign.com docusign.net,docusign
+dropbox,Dropbox,global,dropbox.com dropboxusercontent.com,dropbox

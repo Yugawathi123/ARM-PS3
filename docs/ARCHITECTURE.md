@@ -4,7 +4,7 @@ Source: *YUGA Threat Assistant — Architecture v2* (Word, 2026-12-02). This fil
 scope needs: message text and links on Android. Network, App Risk, IoT and the Pi node are out of scope, and
 the code leaves room for them.
 
-The status column shows the state on branch `restructure-v2` after Phase 1. Evidence is in `docs/AUDIT.md`.
+The status column shows the state on branch `restructure-v2` after Phase 3. Evidence is in `docs/AUDIT.md`.
 
 ## Principles (arch §2)
 
@@ -85,13 +85,13 @@ template}, `latency_ms`, and bundle versions. No `aggregate_risk_score`.
 
 | Component | Location | Status |
 |---|---|---|
-| Normalizer | `core/normalizer.py`, `android/.../threat/Normalizer.kt` | Partial: no skeleton, no `?url=` unwrapping, no UPI/amount entities, 2,000-char cap |
-| Rule engine | `core/rules.py`, `Rules.kt` → `shared/rules/*.yaml` (Phase 3) | Hard-coded; hard/soft instead of severity; some rules too broad |
-| Message classifier | `ml/message_model/` | TF-IDF + LR trained on UCI spam. **Main cause of over-flagging.** Not a `.pte` |
-| URL detector | `ml/url_model/` | Lexical trees only. Homepage bias. No feed, no brand matcher. Not a `.pte` |
-| Allowlist | `core/whitelist.py` → `shared/allowlist/` | Exact host; bypasses rules; includes shorteners |
+| Normalizer | text: `core/normalizer.py` + `Normalizer.kt`; URL: `core/url/normalize.py` | URL part done in Python (defang, `?url=` unwrapping, punycode, eTLD+1 with private PSL, TS #39 skeleton); Kotlin URL port in Phase 6. UPI/amount entities and 4 KB cap: Phase 4 |
+| Rule engine | `shared/rules/{message,url}_rules.yaml`, `core/rule_engine.py` | **v2 done (Phase 3)**: 20 message rules + 15 URL checks, severity low/medium/critical, negation blanking, positive + negative tests per rule (`tests/test_rules.py`). Kotlin port: Phase 6 |
+| Message classifier | `ml/message_model/{train_cnn,calibrate}.py`, `ml/common/` | **v2 done**: char-CNN (307k params), scam vs not_scam, temperature-calibrated, threshold by benign FPR ≤ 2%, exact per-character attribution, `message_v2.pte` (XNNPACK) |
+| URL detector | `ml/url_model/`, `core/url/` | **v2 done**: char-CNN lexical model (271k params, `url_v2.pte`), brand look-alike matcher (`shared/brands/brand_list.csv`), offline feed Bloom filter, shortener / user-content / TLD checks |
+| Allowlist | `shared/allowlist/etld1_allowlist.txt` (generated), `core/url/lists.py` | **v2**: exact eTLD+1, Tranco top 10k + official brand domains, without shorteners and user-content platforms. Only used to skip look-alike checks now; policy use in Phase 4 |
 | Policy | `core/policy.py`, `Policy.kt` → `shared/policy/policy.yaml` (Phase 4) | Not table-driven; one ML signal alone can give HIGH_RISK |
 | Llama A+B, validator | `ml/llm/`, `LlmEngine.kt`, `Explainer.kt` | Free text, not JSON; loaded eagerly. `.pte` exists in `~/executorch` |
 | Schema | `shared/schema/evidence_v1.json` → `evidence_v2.json` | v1 |
 | Golden suite | `shared/golden/cases_v1.json`, `tests/run_golden.py` | 13 cases |
-| Parity / regression | `ml/eval/repro/`, `ml/eval/export_engine_goldens.py`, `EngineParityTest.kt` | Python = app on 70 probes and on 663 engine goldens |
+| Parity / regression | `ml/eval/parity_test.py`, `CharEncoderParityTest.kt`; v1: `ml/eval/repro/`, `EngineParityTest.kt` | v2: PyTorch = ExecuTorch runtime within 1e-5 on 200 samples per model; Kotlin encoder = Python ids. On-phone run pending (no adb device) |

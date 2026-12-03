@@ -15,6 +15,7 @@ Split policy
 import bz2
 import csv
 import gzip
+import io
 import hashlib
 import json
 import re
@@ -147,7 +148,8 @@ def main():
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
     SPLITS.mkdir(parents=True, exist_ok=True)
     with open(DATA_PROCESSED / "urls.jsonl", "w", encoding="utf-8") as f, \
-            gzip.open(SPLITS / "urls_splits.csv.gz", "wt", newline="") as s:
+            io.TextIOWrapper(gzip.GzipFile(SPLITS / "urls_splits.csv.gz", "wb", mtime=0),
+                             encoding="utf-8", newline="") as s:  # mtime=0: byte-reproducible
         # committed split definition: id = "u_" + first 16 hex of sha256(url), enough to re-identify each row
         w = csv.writer(s)
         w.writerow(["id", "split", "label", "source"])

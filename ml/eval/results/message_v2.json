@@ -1,0 +1,163 @@
+{
+  "model": "yuga-message-charcnn",
+  "version": "2.0.0",
+  "temperature": 1.2953545140262561,
+  "thresholds": {
+    "flag": 0.15656912326812747,
+    "high": 0.8146896958351136
+  },
+  "threshold_rule": "lowest threshold with validation benign FPR <= 2.0% (flag) / 0.5% (high), on all and on real-only validation benign",
+  "val": {
+    "ece_uncalibrated": 0.008760621319002007,
+    "ece": 0.007017437581665176,
+    "flag": {
+      "n": 1870,
+      "positives": 418,
+      "negatives": 1452,
+      "tp": 409,
+      "fp": 30,
+      "tn": 1422,
+      "fn": 9,
+      "precision": 0.9316628701594533,
+      "recall": 0.9784688995215312,
+      "fpr": 0.02066115702479339,
+      "roc_auc": 0.9989125706829056,
+      "pr_auc": 0.99659241743222,
+      "ece": 0.007017436531810632
+    }
+  },
+  "test": {
+    "ece_uncalibrated": 0.007316555090559026,
+    "flag": {
+      "n": 816,
+      "positives": 80,
+      "negatives": 736,
+      "tp": 79,
+      "fp": 8,
+      "tn": 728,
+      "fn": 1,
+      "precision": 0.9080459770114943,
+      "recall": 0.9875,
+      "fpr": 0.010869565217391304,
+      "roc_auc": 0.9994904891304348,
+      "pr_auc": 0.9955372507160519,
+      "ece": 0.006607875113224826
+    },
+    "high": {
+      "n": 816,
+      "positives": 80,
+      "negatives": 736,
+      "tp": 77,
+      "fp": 2,
+      "tn": 734,
+      "fn": 3,
+      "precision": 0.9746835443037974,
+      "recall": 0.9625,
+      "fpr": 0.002717391304347826,
+      "roc_auc": 0.9994904891304348,
+      "pr_auc": 0.9955372507160519,
+      "ece": 0.006607875113224826
+    },
+    "by_source": {
+      "mishra_soni": {
+        "n": 87,
+        "positives": 26,
+        "negatives": 61,
+        "tp": 25,
+        "fp": 2,
+        "tn": 59,
+        "fn": 1,
+        "precision": 0.9259259259259259,
+        "recall": 0.9615384615384616,
+        "fpr": 0.03278688524590164,
+        "roc_auc": 0.9930643127364438,
+        "pr_auc": 0.9833590789434983,
+        "ece": 0.03345825018939272
+      },
+      "uci": {
+        "n": 729,
+        "positives": 54,
+        "negatives": 675,
+        "tp": 54,
+        "fp": 6,
+        "tn": 669,
+        "fn": 0,
+        "precision": 0.9,
+        "recall": 1.0,
+        "fpr": 0.008888888888888889,
+        "roc_auc": 0.9999451303155006,
+        "pr_auc": 0.9993203641351789,
+        "ece": 0.005215217753164008
+      }
+    },
+    "excluded_spam_slice": {
+      "n": 77,
+      "flagged": 66,
+      "high": 53
+    }
+  },
+  "probes": {
+    "note": "hand-written Phase 0 probes, not real data",
+    "benign_flagged": [
+      "msg_benign_03"
+    ],
+    "scam_missed": [
+      "msg_scam_04",
+      "msg_scam_09",
+      "msg_scam_11",
+      "msg_scam_18"
+    ],
+    "scores": {
+      "msg_benign_01": 0.0,
+      "msg_benign_02": 0.0054,
+      "msg_benign_03": 0.9629,
+      "msg_benign_04": 0.0006,
+      "msg_benign_05": 0.0108,
+      "msg_benign_06": 0.015,
+      "msg_benign_07": 0.0001,
+      "msg_benign_08": 0.0001,
+      "msg_benign_09": 0.0002,
+      "msg_benign_10": 0.0007,
+      "msg_benign_11": 0.0012,
+      "msg_benign_12": 0.0026,
+      "msg_benign_13": 0.0041,
+      "msg_benign_14": 0.0636,
+      "msg_benign_15": 0.0004,
+      "msg_benign_16": 0.0001,
+      "msg_benign_17": 0.0,
+      "msg_benign_18": 0.0005,
+      "msg_benign_19": 0.052,
+      "msg_benign_20": 0.002,
+      "msg_benign_21": 0.0005,
+      "msg_benign_22": 0.0003,
+      "msg_benign_23": 0.0355,
+      "msg_benign_24": 0.0006,
+      "msg_benign_25": 0.007,
+      "msg_benign_26": 0.0579,
+      "msg_benign_27": 0.0003,
+      "msg_benign_28": 0.0006,
+      "msg_benign_29": 0.0049,
+      "msg_benign_30": 0.0009,
+      "msg_scam_01": 1.0,
+      "msg_scam_02": 0.9972,
+      "msg_scam_03": 1.0,
+      "msg_scam_04": 0.0056,
+      "msg_scam_05": 0.7168,
+      "msg_scam_06": 0.9994,
+      "msg_scam_07": 0.9941,
+      "msg_scam_08": 0.4681,
+      "msg_scam_09": 0.1084,
+      "msg_scam_10": 1.0,
+      "msg_scam_11": 0.0432,
+      "msg_scam_12": 0.3555,
+      "msg_scam_13": 1.0,
+      "msg_scam_14": 1.0,
+      "msg_scam_15": 0.9997,
+      "msg_scam_16": 0.4462,
+      "msg_scam_17": 0.1878,
+      "msg_scam_18": 0.0832,
+      "msg_scam_19": 1.0,
+      "msg_scam_20": 1.0
+    }
+  }
+}

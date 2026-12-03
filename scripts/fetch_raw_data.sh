@@ -5,7 +5,7 @@
 # Only public files are fetched; nothing about the user or the project is sent.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-RAW=ml/data/raw; mkdir -p "$RAW"/{sms_uci,phiusiil,mishra_soni,hf_scamshield,hf_scam_ham_india_14,hf_carnageiron,phishtank,openphish}
+RAW=ml/data/raw; mkdir -p "$RAW"/{unicode,sms_uci,phiusiil,mishra_soni,hf_scamshield,hf_scam_ham_india_14,hf_carnageiron,phishtank,openphish}
 get() { [[ -f "$1" ]] || curl -fL --retry 3 -A "yuga-dataset-builder/0.1" -o "$1" "$2"; }
 HF=https://huggingface.co/datasets
 
@@ -17,6 +17,9 @@ get $RAW/mishra_soni/Dataset_5971.zip https://data.mendeley.com/public-files/dat
 for s in train val test; do get $RAW/hf_scamshield/$s.jsonl $HF/sidzzz07/scamshield-dataset/resolve/main/$s.jsonl; done
 get $RAW/hf_scam_ham_india_14/scam_ham_india_14_languages.csv $HF/anmolshrivastav/scam_ham_india_14_languages/resolve/main/scam_ham_india_14_languages.csv
 get $RAW/hf_carnageiron/scam_hum_india.csv $HF/carnageiron/scam-ham-india/resolve/main/scam_hum_india.csv
+
+# --- Unicode confusables (UTS #39) for the URL skeleton; shared/unicode/confusables_skeleton.tsv is derived from it ---
+get $RAW/unicode/confusables.txt https://www.unicode.org/Public/security/latest/confusables.txt
 
 # --- URLs ---
 get $RAW/phiusiil.zip https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip

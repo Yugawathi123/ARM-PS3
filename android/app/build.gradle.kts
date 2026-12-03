@@ -62,3 +62,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
 }
+// The parity tests read Python goldens from ../android-assets; declare them so Gradle re-runs the tests
+// whenever scripts/copy_assets_to_android.sh updates them (otherwise the test task looks up-to-date).
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootProject.file("android-assets")).withPropertyName("pythonGoldens")
+}

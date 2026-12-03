@@ -20,6 +20,7 @@ if [[ "${SKIP_TRAIN:-0}" != "1" ]]; then
   $PY ml/url_model/add_tranco.py
   $PY ml/url_model/train.py
 fi
+scripts/build_detectors.sh             # Phase 3 v2 detectors (.pte, rules, feed); the app switches to them in Phase 6
 $PY ml/message_model/export_android_bin.py
 $PY ml/url_model/export_android_json.py
 $PY ml/eval/export_engine_goldens.py
