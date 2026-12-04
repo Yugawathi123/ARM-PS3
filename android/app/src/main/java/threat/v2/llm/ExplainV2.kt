@@ -2,6 +2,7 @@ package threat.v2.llm
 
 import org.json.JSONArray
 import org.json.JSONObject
+import threat.v2.PyRx
 import threat.v2.PyText
 import java.util.Locale
 import java.util.regex.Pattern
@@ -53,16 +54,17 @@ class ExplainV2(json: String) {
     private val offer = cat.getJSONObject("offer").listMap()
     private val defaults = cat.getJSONObject("defaults").listMap()
 
-    // Python str regexes are Unicode-aware (\b, \d, re.I); these flags give Java the same behaviour
+    // Python str regexes are Unicode-aware (\b, \d, re.I). PyRx.translate spells those classes out explicitly,
+    // because Android's regex engine (ICU) rejects Pattern.UNICODE_CHARACTER_CLASS, which desktop Java accepts.
     private val rx = c.getJSONObject("regex")
-    private val uni = Pattern.UNICODE_CHARACTER_CLASS
-    private val ci = Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE or uni
-    private val reNum = Pattern.compile(rx.getString("number"), uni)
-    private val reDomain = Pattern.compile(rx.getString("domain"), uni)
-    private val reSafe = Pattern.compile(rx.getString("claims_safe"), ci)
-    private val reScam = Pattern.compile(rx.getString("claims_scam"), ci)
-    private val reCertainSafe = Pattern.compile(rx.getString("claims_certain_safe"), ci)
-    private val reTopic = Pattern.compile(rx.getString("topic"), ci)
+    private val ci = Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
+    private fun py(key: String, flags: Int) = Pattern.compile(PyRx.translate(rx.getString(key)), flags)
+    private val reNum = py("number", 0)
+    private val reDomain = py("domain", 0)
+    private val reSafe = py("claims_safe", ci)
+    private val reScam = py("claims_scam", ci)
+    private val reCertainSafe = py("claims_certain_safe", ci)
+    private val reTopic = py("topic", ci)
     private val brands: List<Pair<String, Pattern>> = c.getJSONArray("brand_words").strs().map { b ->
         b to Pattern.compile("(?<![a-z0-9])" + Pattern.quote(b) + "(?![a-z0-9])")
     }

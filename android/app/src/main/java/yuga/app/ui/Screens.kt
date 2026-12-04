@@ -88,10 +88,10 @@ fun CheckScreen(vm: MainViewModel) {
             }
         }
         Spacer(Modifier.size(20.dp))
-        Text("Checked on this phone. YUGA has no internet permission: nothing you paste is sent anywhere.",
+        Text("Checked on this phone. Expose has no internet permission: nothing you paste is sent anywhere.",
             style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.size(8.dp))
-        Text("Tip: in your messages app, select the text and choose \"Check with YUGA\", or use Share → YUGA.",
+        Text("Tip: in your messages app, select the text and choose \"Check with Expose\", or use Share → Expose.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -176,8 +176,8 @@ private fun provenance(r: ResultState): String = when {
     r.llmRunning -> "Writing a plain explanation on this phone (on-device AI)…"
     r.status == "validated" -> "Headline written by the on-device AI (Llama 3.2 1B) and checked against the evidence" +
             (r.llmMs?.let { " · %.1f s".format(it / 1000.0) } ?: "")
-    r.status == "template" -> "Explanation from YUGA's fixed wording"
-    else -> "Explanation from YUGA's fixed wording (the on-device AI's text did not pass the checks: ${r.status})"
+    r.status == "template" -> "Explanation from Expose's fixed wording"
+    else -> "Explanation from Expose's fixed wording (the on-device AI's text did not pass the checks: ${r.status})"
 }
 
 @Composable
@@ -281,14 +281,14 @@ fun SettingsScreen(vm: MainViewModel, info: BuildConfigInfo) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text("Settings", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Toggle("High-contrast mode", "Black background, larger contrast for badges and highlights", vm.highContrast, vm::toggleHighContrast)
-        Toggle("On-device AI explanation", "Llama 3.2 1B writes the headline for warnings; YUGA checks it and falls back to fixed wording", vm.llamaEnabled, vm::toggleLlama)
+        Toggle("On-device AI explanation", "Llama 3.2 1B writes the headline for warnings; Expose checks it and falls back to fixed wording", vm.llamaEnabled, vm::toggleLlama)
         Toggle("Save checks in History", "Encrypted, masked, deleted after 30 days", vm.saveHistory, vm::toggleSaveHistory)
 
         SectionTitle("On-device AI model")
         Text(vm.llamaStatus, style = MaterialTheme.typography.bodyMedium)
 
         SectionTitle("Privacy")
-        Text("YUGA runs only when you paste, share or select text. It has no internet, SMS or notification access, " +
+        Text("Expose runs only when you paste, share or select text. It has no internet, SMS or notification access, " +
                 "and does not scan your apps. Links are never opened to check them.", style = MaterialTheme.typography.bodyMedium)
 
         SectionTitle("About and versions")

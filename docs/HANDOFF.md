@@ -30,7 +30,7 @@ Stale copies, safe for you to delete once you're happy:
 | 4 Policy + 300 golden cases | ✅ **CHECKPOINT 4** | Policy v2 (7 rows, `policy.yaml`), engine + evidence v2, golden 299/301 (2 documented XFAIL, 0 benign HIGH_RISK). End-to-end: messages recall 98.8% / FPR 0.54%; URLs recall 67.2% / FPR 0.17% (URL recall target not met). Message model retrained with synthetic Indian benign |
 | 5 Llama 3.2 1B (jobs A+B, validator) | ✅ **CHECKPOINT 5** | Guided JSON 100% valid; Llama reasons off (22% wrong); headline grounding check → 25/64 Llama headlines shown, rest template. PC latency 1.9 s (KV cache) / 6.7 s median (Android 1.4.0 two-call flow). Kotlin port + parity 296 prompts / 672 validator fixtures. No phone run yet |
 | 6 Android app rewrite (+ Bug 2 fix) | ✅ **CHECKPOINT 6** (built, not yet on a phone) | Kotlin v2 engine = Python on 4208/4208 evidence objects and 5158/5158 URLs (JVM). Compose app: Check / Result / History (SQLCipher + Keystore, masked, 30 days) / Settings. No internet/SMS permissions. App id `in.yuga.threatassistant`, release signing script. Phone tests written (`OnDeviceTest`) |
-| 6b On-phone run | ⏳ needs your phone | install, push Llama, run `OnDeviceTest`, check the ColorOS popup, measure; KV-cache reuse between the two `generate` calls still unverified |
+| 6b On-phone run | ✅ 2026-12-05 (OPPO CPH2553, MT6833) | 4/4 OnDeviceTest pass; engine 4208/4208 verdicts = Python; History encrypted; Llama loads but every explanation times out (prefill ~11 tok/s, ~50 s per call), template shown. ColorOS popup and UI walk-through still to do with you watching |
 | 7 Evaluation + benchmarks | – | after the phone run |
 
 ## CI (GitHub Actions)

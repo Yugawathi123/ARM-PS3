@@ -208,4 +208,23 @@ training twice gives the same model. Full numbers: `docs/EVALUATION.md` §4.
 - v1 app + v1 Kotlin detectors moved to `archive/android/v1_app/` (not deleted). App assets folder now holds only the
   v2 files (copy script removes stale v1 copies; sources stay in `artifacts/`).
 
+### Phase 6b: first run on a real phone (2026-12-05)
+Phone: OPPO CPH2553, MediaTek MT6833 (Dimensity 700: 2x Cortex-A76 + 6x A55), Android 15, 7.8 GB RAM.
+App renamed to **Expose** (launcher name, share/select-text label, UI text). Package id unchanged (`in.yuga.threatassistant`).
+- Bug found only on the phone: Android's regex engine (ICU) rejects `Pattern.UNICODE_CHARACTER_CLASS`, which
+  desktop Java accepts, so the app crashed at start-up. ExplainV2 now uses `PyRx.translate` (same as the engine).
+  JVM tests still 15/15.
+- `pteMatchesPython` pass (both char-CNNs within 1e-3 of PyTorch; exact max diff not captured: log line lost).
+- `engineVerdictsMatchPython` pass: 4208/4208 verdicts identical with the real .pte models on the phone.
+- `historyIsEncryptedAndMasked` pass: no plain SQLite header, OTP/account masked.
+- `llamaExplainsOnDevice` "pass" only because the assertion accepts timeouts: 5/5 explanations hit `timeout`, so the
+  template was shown every time (the safe fallback worked). Measured: load 4.1 s (warm) / 555 s (first run, phone
+  low on RAM, model swapped); prompt 520-576 tokens; prefill 10.8-11.0 tok/s (~48-53 s); decode 4-7 tok/s;
+  RSS 1.13 GB. The 8 s deadline is not enforced during prefill (a call ran 53 s): stop() cannot interrupt it.
+- ColorOS "Hans" froze the app when the screen turned off mid-test (`freeze ... scene: LcdOff`); tests now run with
+  `adb shell svc power stayon usb`.
+- Architecture vs reality: Llama 1B on this phone cannot meet an 8 s budget with a ~550-token prompt. Phase 7
+  must measure and choose: much shorter prompt, thread count / XNNPACK check, run in background and update the
+  card later, or keep the template only on low-end phones.
+
 ## Next: Phase 7, evaluation + benchmarks (waiting for OK)
