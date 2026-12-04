@@ -35,8 +35,9 @@ Stale copies, safe for you to delete once you're happy:
 ## CI (GitHub Actions)
 `.github/workflows/tests.yml`: job `fast-tests` (rules, URL, policy; no models) and job `golden` (needs the 7 model
 files: `ml/models/{message,url}_v2/{model.pt,spec.json,calibration.json}` and `artifacts/android/feed.bloom`,
-~2.8 MB, gitignored today). Dry-run on a clean CPU-only checkout: all pass. No secrets needed.
-Waiting for the user: commit the model files or not, repo public/private, OK to push `restructure-v2`.
+~2.8 MB). They stay in .gitignore but are committed with `git add -f` (tracked files are not affected by
+.gitignore); after retraining, re-add them the same way. Dry-run on a clean CPU-only checkout: all pass. No secrets needed.
+User decisions (2026-12-04): commit the model files, repo `Yugawathi123/ARM-PS3` is public, push `restructure-v2`.
 
 ## Your to-dos
 1. **Add real messages** (most important; the acceptance metrics can't be measured on Indian SMS without them).
@@ -92,6 +93,8 @@ JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
 - Generic "spam" is neither scam nor not-scam. Synthetic and mixed data is never used for testing.
 - ScamShield's machine-labelled "real" rows are not used. Smishtank (404) and SMISH_DT (no licence) are not used.
 - The app package will get a real ID and name in Phase 6, for example `in.yuga.threatassistant`.
+- Phase 5 decision: keep the explainer as built (Llama headline when it passes the validator, template otherwise);
+  re-judge on a phone in Phase 6. SpinQuant was not chosen.
 - Phase 3 decisions (done):
   - capped per-domain weight in URL training, (kind × label) balanced, deep-URL FPR reported separately
   - thresholds by validation benign FPR ≤ 2% (flag) / 0.5% (high); URL thresholds count each site ≤ 5 URLs
