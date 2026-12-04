@@ -144,7 +144,7 @@ class RuleEngine:
         characters (c0inbase, amaz0n, Cyrillic letters), or the rest of the host has a credential/action word
         (login, verify, kyc ...), or the domain ends in a suspicious TLD. Without it (apple-studies.com,
         9to5google.com, microsort.com) it is MEDIUM: measured on all 294k labelled URLs, critical 253 phishing vs
-        3 benign, medium 836 vs 35 (docs/EVALUATION.md 5.5)."""
+        3 benign, medium 836 vs 35 (docs/EVALUATION_NOTES.md 5.5)."""
         tld = info.host_ascii.rsplit(".", 1)[-1] if "." in info.host_ascii else ""
         if tld in self.suspicious_tlds or info.punycode or info.mixed_script:
             return True

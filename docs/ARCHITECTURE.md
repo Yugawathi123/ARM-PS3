@@ -58,7 +58,7 @@ The golden suite needs ≥ 300 cases, ≥ 150 of them benign, and runs on every 
   Prompt-only JSON failed on the 1B model (dev split: 63% then 6% validated), guided generation gives 100% valid JSON.
 - **Job A** = headline (Llama). **Job B** = action picks from the verdict's offer list (Llama). **Reasons** = the fixed,
   human-written facts. Llama-written reasons exist behind `LLM_REASONS` but are off: 22% of them were wrong or
-  misleading in the hand review (docs/EVALUATION.md §6).
+  misleading in the hand review (docs/EVALUATION_NOTES.md §6).
 - Validator (`core/explain_v2.py`, Kotlin `threat/v2/llm/ExplainV2.kt`, same decisions on every parity fixture):
   strict JSON (Python `json.loads` rules), exact keys and types, lengths, signal/action ids allowed for this
   verdict, every number/domain/brand must appear in the prompt, topic words (OTP, KYC, loan…) must appear in the

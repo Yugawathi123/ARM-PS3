@@ -15,7 +15,9 @@ import kotlin.concurrent.schedule
 
 /** What the UI shows: Llama's explanation if it passed the validator, else the template (status says which). */
 data class LlmExplanation(val status: String, val text: Explanation, val error: String?, val elapsedMs: Long,
-                          val completion: String?)
+                          val completion: String?, val firstTokenMs: Long? = null,
+                          val stats: List<String> = emptyList(),   // ExecuTorch onStats JSON, one per generate()
+                          val statusIgnoringTime: String? = null)  // benchmark only: the validator without the time limit
 
 /**
  * Llama 3.2 1B explanation on the phone (arch 4.4): jobs A (headline) + B (action picks) for HIGH_RISK / SUSPICIOUS.
@@ -58,6 +60,8 @@ class LlmEngineV2(
         private set
     @Volatile var loadError: String? = null
         private set
+    @Volatile private var firstTokenAt = 0L               // wall clock of the first generated piece (benchmark)
+    private val stats = java.util.Collections.synchronizedList(ArrayList<String>())
 
     val isLoaded get() = module != null
 
@@ -91,11 +95,14 @@ class LlmEngineV2(
     override fun onConfigurationChanged(newConfig: Configuration) {}
 
     /** Explanation for this evidence. Never throws: on any failure the template is returned with the reason. */
-    suspend fun explain(ev: LlmEvidence): LlmExplanation = withContext(Dispatchers.Default) {
+    /** [deadlineMs] is the app's budget from llm_config.json; only the phone benchmark passes a longer one. */
+    suspend fun explain(ev: LlmEvidence, deadlineMs: Long = x.deadlineMs): LlmExplanation = withContext(Dispatchers.Default) {
         if (!x.llmApplicable(ev)) return@withContext LlmExplanation("template", x.template(ev), null, 0, null)
         lock.withLock {
             val t0 = System.currentTimeMillis()
-            val deadlineAt = t0 + x.deadlineMs
+            val deadlineAt = t0 + deadlineMs
+            firstTokenAt = 0L
+            stats.clear()
             busy.set(true)
             try {
                 val m = ensureLoaded()
@@ -108,10 +115,13 @@ class LlmEngineV2(
                 } else assemble(headline, "")                  // deadline: invalid JSON -> validator -> template
                 val elapsed = System.currentTimeMillis() - t0
                 val v = x.validate(completion, ev, elapsed)
-                LlmExplanation(v.status, v.text, v.error, elapsed, completion)
+                LlmExplanation(v.status, v.text, v.error, elapsed, completion,
+                    firstTokenAt.takeIf { it > 0 }?.minus(t0), stats.toList(),
+                    if (deadlineMs != x.deadlineMs) x.validate(completion, ev, 0).status else null)
             } catch (t: Throwable) {
                 loadError = if (module == null) t.toString() else loadError
-                LlmExplanation("error", x.template(ev), t.toString(), System.currentTimeMillis() - t0, null)
+                LlmExplanation("error", x.template(ev), t.toString(), System.currentTimeMillis() - t0, null,
+                    firstTokenAt.takeIf { it > 0 }?.minus(t0), stats.toList())
             } finally {
                 busy.set(false)
                 if (releasePending.getAndSet(false)) release()
@@ -128,11 +138,13 @@ class LlmEngineV2(
         var cut = -1
         val cb = object : LlmCallback {
             override fun onResult(result: String) {
+                if (firstTokenAt == 0L) firstTokenAt = System.currentTimeMillis()
                 if (cut >= 0) return
                 val from = sb.length
                 sb.append(result)
                 for (i in from until sb.length) if (sb[i] in stopChars) { cut = i; m.stop(); return }  // stop() is lock-free
             }
+            override fun onStats(stats: String) { this@LlmEngineV2.stats.add(stats) }
         }
         val timedOut = AtomicBoolean(false)
         val timer = Timer(true).apply { schedule(left) { timedOut.set(true); m.stop() } }

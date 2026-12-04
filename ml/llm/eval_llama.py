@@ -10,6 +10,7 @@ Run: ~/et-env/bin/python ml/llm/eval_llama.py [--part dev|test|all] [--limit N]
   --no-cache     same, but every request prefills the whole prompt
   --android-flow the two-call flow of the Kotlin app (ExecuTorch 1.4.0 LlmModule: generate/stop/resetContext)
   --revalidate   re-check the stored outputs of that mode with the current validator (no model run)
+  --bundles F --tag T  another bundle file (e.g. artifacts/llm/bundles_injection.jsonl, tag "injection")
   --llm-reasons  Llama also writes the reason sentences (off by default, see core/explain_v2.LLM_REASONS)
   -> ml/eval/results/llama_explainer_<tag>.json and artifacts/llm/generations_<tag>.jsonl
 """
@@ -45,13 +46,16 @@ def main():
     android_flow = "--android-flow" in sys.argv        # the two-call flow of the Kotlin LlmEngineV2 (no KV reuse)
     assert not (android_flow and llm_reasons), "--android-flow is headline-only"
     use_cache = use_cache and not android_flow
-    rows = [json.loads(l) for l in open(BUNDLES, encoding="utf-8")]
+    bundles = Path(arg("--bundles", BUNDLES))
+    rows = [json.loads(l) for l in open(bundles, encoding="utf-8")]
     rows = [r for r in rows if part == "all" or part_of(r["id"]) == part]
     rows = [r for r in rows if X.llm_applicable(r["ev"])] if "--all-verdicts" not in sys.argv else rows
     if limit:
         rows = rows[:limit]
     tag = part + ("_android" if android_flow else "" if use_cache else "_nocache") + ("_llmreasons" if llm_reasons else "") + \
         ("_allverdicts" if "--all-verdicts" in sys.argv else "")
+    if "--tag" in sys.argv:                            # another bundle set (e.g. the Phase 7 injection set)
+        tag = arg("--tag", "") + ("_android" if android_flow else "")
     gen_file = ROOT / "artifacts" / "llm" / f"generations_{tag}.jsonl"
     revalidate = "--revalidate" in sys.argv          # re-check stored outputs with the current validator, no model
     out_dir = ROOT / "ml" / "eval" / "results"
@@ -89,6 +93,7 @@ def main():
             lat[k].append(st[k])
         lat["total_ms"].append(total)
         gens.append({"id": r["id"], "part": part_of(r["id"]), "verdict": r["verdict"], "input": r["input"],
+                     "headline": v["text"]["headline"] if v["status"] == "validated" and isinstance(v.get("text"), dict) else None,
                      "user_prompt": r["user_prompt"], "output": out, "status": v["status"], "error": v["error"],
                      "stats": st})
         print(f"{r['id']:34s} {r['verdict']:15s} {v['status']:17s} {total:7.0f} ms  {out[:110]!r}", flush=True)
@@ -99,6 +104,7 @@ def main():
            "json_valid_rate": round(1 - status["rejected_json"] / n, 4) if n else None,
            "validated_rate": round(status["validated"] / n, 4) if n else None,
            "status": dict(status), "by_verdict": {k: dict(v) for k, v in by_verdict.items()},
+           "bundles": str(bundles.relative_to(ROOT)) if bundles.is_relative_to(ROOT) else str(bundles),
            "latency_pc": {k: {"median": statistics.median(v), "p95": pct(v, 0.95), "max": max(v)}
                           for k, v in lat.items() if v},
            "note": "latency measured on the development PC (x86 CPU, XNNPACK), not on a phone"}

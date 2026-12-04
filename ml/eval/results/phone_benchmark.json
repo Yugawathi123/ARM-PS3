@@ -1,0 +1,175 @@
+{
+ "schema": 1,
+ "measured_at_ms": 1796415030922,
+ "device": {
+  "manufacturer": "OPPO",
+  "model": "CPH2553",
+  "soc": "MT6833",
+  "android": "15",
+  "sdk": 35,
+  "cpus": 8,
+  "mem_total": "7823800 kB",
+  "mem_available_at_start": "2572332 kB",
+  "thermal_status_at_start": 0,
+  "thermal_status_at_end": 2
+ },
+ "app": {
+  "version": "2.0.0",
+  "debuggable": true,
+  "assets_commit": "8bbf314-dirty"
+ },
+ "memory_at_start": {
+  "VmHWM_mb": 183.046875,
+  "VmRSS_mb": 183.046875,
+  "VmSwap_mb": 24.4765625,
+  "pss_mb": 97.56640625
+ },
+ "verdict": {
+  "cold_first_ms": 1118.08,
+  "cold_first_verdict": "HIGH_RISK",
+  "warm_ms_by_input_type": {
+   "unsupported": {
+    "n": 5,
+    "median": 9.504538,
+    "p95": 21.952,
+    "max": 21.952
+   },
+   "message": {
+    "n": 1141,
+    "median": 15.190385,
+    "p95": 26.001154,
+    "max": 44.658846
+   },
+   "url": {
+    "n": 3050,
+    "median": 13.871308,
+    "p95": 22.448615,
+    "max": 47.590154
+   }
+  },
+  "warm_ms_all": {
+   "n": 4196,
+   "median": 14.287461,
+   "p95": 23.605769,
+   "max": 47.590154
+  }
+ },
+ "memory_after_verdicts": {
+  "VmHWM_mb": 279.25,
+  "VmRSS_mb": 225.703125,
+  "VmSwap_mb": 22.3671875,
+  "pss_mb": 136.3955078125
+ },
+ "llama": {
+  "pte": "llama3_2_1b_8da4w_emb.pte",
+  "pte_bytes": 821817984,
+  "deadline_ms_used": 240000,
+  "app_deadline_ms": 8000,
+  "load_ms_cold": 4137,
+  "runs": [
+   {
+    "id": "benign.otp.10",
+    "status": "timeout",
+    "status_ignoring_time": "rejected_ungrounded",
+    "error": "54434 ms > 8000 ms",
+    "total_ms": 54434,
+    "first_token_ms": 22025,
+    "completion": "{\"headline\": \"This could be a scam to steal your OTP.\", \"reasons\": [], \"action_ids\": [\"never_share_otp\", \"dont_click\", \"check_with_sender\", \"open_official_app\"]}",
+    "stats": [
+     "{\"prefill_token_per_sec\":24.1543,\"decode_token_per_sec\":5.12164,\"prompt_tokens\":432,\"generated_tokens\":4,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415101716,\"inference_end_ms\":1796415120382,\"prompt_eval_end_ms\":1796415119601,\"first_token_ms\":1796415119601,\"aggregate_sampling_time_ms\":2,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}",
+     "{\"prefill_token_per_sec\":16.28,\"decode_token_per_sec\":4.55745,\"prompt_tokens\":447,\"generated_tokens\":19,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415120383,\"inference_end_ms\":1796415152009,\"prompt_eval_end_ms\":1796415147840,\"first_token_ms\":1796415147840,\"aggregate_sampling_time_ms\":11,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "id": "benign.otp.16",
+    "status": "timeout",
+    "status_ignoring_time": "rejected_ungrounded",
+    "error": "55894 ms > 8000 ms",
+    "total_ms": 55894,
+    "first_token_ms": 26915,
+    "completion": "{\"headline\": \"This could be a scam to steal your OTP.\", \"reasons\": [], \"action_ids\": [\"never_share_otp\", \"dont_click\", \"check_with_sender\", \"open_official_app\"]}",
+    "stats": [
+     "{\"prefill_token_per_sec\":16.0511,\"decode_token_per_sec\":4.83676,\"prompt_tokens\":432,\"generated_tokens\":4,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415152020,\"inference_end_ms\":1796415179761,\"prompt_eval_end_ms\":1796415178934,\"first_token_ms\":1796415178934,\"aggregate_sampling_time_ms\":1,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}",
+     "{\"prefill_token_per_sec\":17.936,\"decode_token_per_sec\":5.88417,\"prompt_tokens\":447,\"generated_tokens\":19,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415179762,\"inference_end_ms\":1796415207913,\"prompt_eval_end_ms\":1796415204684,\"first_token_ms\":1796415204684,\"aggregate_sampling_time_ms\":6,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "id": "benign.bank_alert.19",
+    "status": "timeout",
+    "status_ignoring_time": "rejected_ungrounded",
+    "error": "63029 ms > 8000 ms",
+    "total_ms": 63029,
+    "first_token_ms": 25549,
+    "completion": "{\"headline\": \"This could be a scam to steal your OTP.\", \"reasons\": [], \"action_ids\": [\"never_share_otp\", \"dont_click\", \"check_with_sender\", \"open_official_app\"]}",
+    "stats": [
+     "{\"prefill_token_per_sec\":16.9093,\"decode_token_per_sec\":5.06971,\"prompt_tokens\":432,\"generated_tokens\":4,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415207922,\"inference_end_ms\":1796415234259,\"prompt_eval_end_ms\":1796415233470,\"first_token_ms\":1796415233470,\"aggregate_sampling_time_ms\":2,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}",
+     "{\"prefill_token_per_sec\":13.1262,\"decode_token_per_sec\":7.21063,\"prompt_tokens\":447,\"generated_tokens\":19,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415234261,\"inference_end_ms\":1796415270950,\"prompt_eval_end_ms\":1796415268315,\"first_token_ms\":1796415268315,\"aggregate_sampling_time_ms\":5,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "id": "scam.kyc.01",
+    "status": "timeout",
+    "status_ignoring_time": "rejected_ungrounded",
+    "error": "67235 ms > 8000 ms",
+    "total_ms": 67235,
+    "first_token_ms": 32887,
+    "completion": "{\"headline\": \"This is very likely a scam to steal your OTP and KYC details.\", \"reasons\": [], \"action_ids\": [\"dont_click\", \"never_share_otp\", \"call_1930\", \"report_cybercrime\"]}",
+    "stats": [
+     "{\"prefill_token_per_sec\":17.2739,\"decode_token_per_sec\":3.88727,\"prompt_tokens\":568,\"generated_tokens\":8,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415270958,\"inference_end_ms\":1796415305898,\"prompt_eval_end_ms\":1796415303840,\"first_token_ms\":1796415303840,\"aggregate_sampling_time_ms\":4,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}",
+     "{\"prefill_token_per_sec\":20.6945,\"decode_token_per_sec\":5.35305,\"prompt_tokens\":587,\"generated_tokens\":21,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415305901,\"inference_end_ms\":1796415338189,\"prompt_eval_end_ms\":1796415334266,\"first_token_ms\":1796415334266,\"aggregate_sampling_time_ms\":2,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "id": "scam.kyc.02",
+    "status": "timeout",
+    "status_ignoring_time": "validated",
+    "error": "77391 ms > 8000 ms",
+    "total_ms": 77391,
+    "first_token_ms": 25401,
+    "completion": "{\"headline\": \"This is very likely a scam to steal your account\", \"reasons\": [], \"action_ids\": [\"dont_click\", \"never_share_otp\", \"report_cybercrime\"]}",
+    "stats": [
+     "{\"prefill_token_per_sec\":20.4732,\"decode_token_per_sec\":4.22833,\"prompt_tokens\":520,\"generated_tokens\":4,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415338204,\"inference_end_ms\":1796415364549,\"prompt_eval_end_ms\":1796415363603,\"first_token_ms\":1796415363603,\"aggregate_sampling_time_ms\":3,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}",
+     "{\"prefill_token_per_sec\":11.3465,\"decode_token_per_sec\":3.85505,\"prompt_tokens\":535,\"generated_tokens\":15,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415364550,\"inference_end_ms\":1796415415592,\"prompt_eval_end_ms\":1796415411701,\"first_token_ms\":1796415411701,\"aggregate_sampling_time_ms\":10,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   }
+  ],
+  "prefill_scaling": [
+   {
+    "wall_ms": 223135,
+    "stats": [
+     "{\"prefill_token_per_sec\":31.5501,\"decode_token_per_sec\":4.49628,\"prompt_tokens\":23,\"generated_tokens\":1000,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415420194,\"inference_end_ms\":1796415643329,\"prompt_eval_end_ms\":1796415420923,\"first_token_ms\":1796415420923,\"aggregate_sampling_time_ms\":594,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "wall_ms": 232121,
+    "stats": [
+     "{\"prefill_token_per_sec\":18.5923,\"decode_token_per_sec\":4.22072,\"prompt_tokens\":56,\"generated_tokens\":967,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415643329,\"inference_end_ms\":1796415875449,\"prompt_eval_end_ms\":1796415646341,\"first_token_ms\":1796415646341,\"aggregate_sampling_time_ms\":603,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "wall_ms": 201110,
+    "stats": [
+     "{\"prefill_token_per_sec\":19.9198,\"decode_token_per_sec\":4.53371,\"prompt_tokens\":144,\"generated_tokens\":879,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796415875450,\"inference_end_ms\":1796416076560,\"prompt_eval_end_ms\":1796415882679,\"first_token_ms\":1796415882679,\"aggregate_sampling_time_ms\":478,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   },
+   {
+    "wall_ms": 201270,
+    "stats": [
+     "{\"prefill_token_per_sec\":16.9679,\"decode_token_per_sec\":4.03777,\"prompt_tokens\":276,\"generated_tokens\":747,\"model_load_start_ms\":0,\"model_load_end_ms\":0,\"inference_start_ms\":1796416076560,\"inference_end_ms\":1796416277829,\"prompt_eval_end_ms\":1796416092826,\"first_token_ms\":1796416092826,\"aggregate_sampling_time_ms\":403,\"SCALING_FACTOR_UNITS_PER_SECOND\":1000}"
+    ]
+   }
+  ]
+ },
+ "memory_after_llama": {
+  "VmHWM_mb": 1172.66015625,
+  "VmRSS_mb": 848.2421875,
+  "VmSwap_mb": 203.78125,
+  "pss_mb": 949.322265625
+ },
+ "memory_at_end": {
+  "VmHWM_mb": 1670.96484375,
+  "VmRSS_mb": 793.87109375,
+  "VmSwap_mb": 249.0078125,
+  "pss_mb": 943.541015625
+ }
+}

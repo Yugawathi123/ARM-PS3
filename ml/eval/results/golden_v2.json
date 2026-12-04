@@ -1,0 +1,11 @@
+{
+ "exit_code": 0,
+ "summary": [
+  "298/301 golden cases passed, 3 known issues (XFAIL), 0 failures (191 benign; benign HIGH_RISK: 0)",
+  "XFAIL benign.otp.10: got SUSPICIOUS - borderline: flips with the training seed (flagged with seed 42, safe with seeds 7 and 123; bank_alert.18/.20 flip the other way). Needs real Indian OTP / bank SMS in training",
+  "XFAIL benign.otp.16: got SUSPICIOUS - Devanagari OTP flagged by the message model (no real Hindi benign SMS in training)",
+  "XFAIL benign.bank_alert.19: got SUSPICIOUS - 'login from a new device ... call <number>' security notice flagged by the message model",
+  "verdicts: {'benign:SAFE_UNVERIFIED': 188, 'benign:SUSPICIOUS': 3, 'edge:HIGH_RISK': 3, 'edge:INCONCLUSIVE': 5, 'edge:SAFE_UNVERIFIED': 3, 'edge:SUSPICIOUS': 1, 'edge:UNSUPPORTED_INPUT': 5, 'scam:HIGH_RISK': 72, 'scam:SUSPICIOUS': 21}"
+ ],
+ "ran_at": "2026-12-05 01:52"
+}
