@@ -26,6 +26,11 @@ android/local.properties
 android/.idea/
 android/app/src/main/assets/
 android/android-assets/
+android/app/src/androidTest/assets/
+# release signing key and its passwords (scripts/make_release_key.sh) - never commit
+android/keystore.properties
+*.jks
+*.keystore
 *.apk
 *.aab
 

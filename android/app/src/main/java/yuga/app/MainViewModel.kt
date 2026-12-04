@@ -1,0 +1,125 @@
+package yuga.app
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import threat.v2.EvidenceV2
+import threat.v2.llm.Explanation
+
+enum class Tab { Check, History, Settings }
+
+/**
+ * What the Result screen shows. The template explanation is ready at once; for HIGH_RISK / SUSPICIOUS the
+ * on-device Llama may replace the headline and action list afterwards, but only if the validator accepts it.
+ */
+data class ResultState(
+    val ev: EvidenceV2,
+    val shown: Explanation,
+    val status: String,               // template | validated | rejected_* | error
+    val llmRunning: Boolean = false,
+    val llmMs: Long? = null,
+    val historyId: Long? = null,
+)
+
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+    private val c = (app as YugaApp).container
+
+    var tab by mutableStateOf(Tab.Check)
+    var input by mutableStateOf("")
+    var checking by mutableStateOf(false)
+        private set
+    var result by mutableStateOf<ResultState?>(null)
+        private set
+    var history by mutableStateOf<List<HistoryItem>>(emptyList())
+        private set
+    var message by mutableStateOf<String?>(null)
+    var highContrast by mutableStateOf(c.prefs.getBoolean("high_contrast", false))
+        private set
+    var llamaEnabled by mutableStateOf(c.prefs.getBoolean("llama", true))
+        private set
+    var saveHistory by mutableStateOf(c.prefs.getBoolean("save_history", true))
+        private set
+    var llamaStatus by mutableStateOf("")
+        private set
+    var lastCheckMs by mutableStateOf<Double?>(null)
+        private set
+
+    private var llmJob: Job? = null
+
+    init {
+        refreshLlamaStatus()
+        viewModelScope.launch(Dispatchers.Default) { runCatching { c.engine } }   // load rules/lists in the background
+    }
+
+    fun check(text: String = input, source: String = "paste") {
+        if (text.isBlank() || checking) return
+        input = text
+        llmJob?.cancel()
+        checking = true
+        viewModelScope.launch {
+            val ev = withContext(Dispatchers.Default) { c.engine.analyze(text, source) }
+            lastCheckMs = ev.latencyMs
+            val id = if (saveHistory) withContext(Dispatchers.IO) {
+                runCatching { c.history.save(ev, ev.template, "template") }.getOrNull()
+            } else null
+            result = ResultState(ev, ev.template, "template", historyId = id)
+            checking = false
+            maybeExplain(ev)
+        }
+    }
+
+    private fun maybeExplain(ev: EvidenceV2) {
+        val le = ev.llmEvidence()
+        if (!llamaEnabled || !c.explain.llmApplicable(le)) return
+        val llm = c.llm() ?: return
+        result = result?.copy(llmRunning = true)
+        llmJob = viewModelScope.launch {
+            val r = llm.explain(le)
+            val cur = result ?: return@launch
+            if (cur.ev.eventId != ev.eventId) return@launch       // a newer check replaced this one
+            result = cur.copy(shown = r.text, status = r.status, llmRunning = false, llmMs = r.elapsedMs)
+            cur.historyId?.let { id -> withContext(Dispatchers.IO) { runCatching { c.history.updateExplanation(id, r.text, r.status) } } }
+            refreshLlamaStatus()
+        }
+    }
+
+    fun newCheck() { llmJob?.cancel(); result = null; input = "" }
+
+    fun loadHistory() = viewModelScope.launch {
+        history = withContext(Dispatchers.IO) { runCatching { c.history.list() }.getOrElse { message = "History could not be opened: ${it.message}"; emptyList() } }
+    }
+
+    fun deleteHistory(id: Long) = viewModelScope.launch { withContext(Dispatchers.IO) { c.history.delete(id) }; loadHistory() }
+    fun clearHistory() = viewModelScope.launch { withContext(Dispatchers.IO) { c.history.clear() }; loadHistory() }
+
+    fun toggleHighContrast(on: Boolean) { highContrast = on; c.prefs.edit().putBoolean("high_contrast", on).apply() }
+    fun toggleLlama(on: Boolean) { llamaEnabled = on; c.prefs.edit().putBoolean("llama", on).apply(); if (!on) c.llm()?.release(); refreshLlamaStatus() }
+    fun toggleSaveHistory(on: Boolean) { saveHistory = on; c.prefs.edit().putBoolean("save_history", on).apply() }
+
+    fun refreshLlamaStatus() {
+        val m = c.llamaModel
+        val t = c.llamaTokenizer
+        llamaStatus = when {
+            m == null || t == null -> "Not installed. Copy the model and tokenizer.model to ${c.llamaDir.absolutePath} " +
+                    "(scripts/push_llama.sh). Until then YUGA shows its fixed explanations."
+            else -> {
+                val e = c.llm()
+                "${m.name} (${m.length() / 1_000_000} MB). " + when {
+                    e == null -> ""
+                    e.loadError != null -> "Last load failed: ${e.loadError}"
+                    e.isLoaded -> "Loaded (load took ${e.lastLoadMs} ms)."
+                    else -> "Loads on first use, freed when the phone needs memory."
+                }
+            }
+        }
+    }
+
+    val container get() = c
+}
