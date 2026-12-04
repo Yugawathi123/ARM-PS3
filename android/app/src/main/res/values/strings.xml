@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">YUGA Scam Check</string>
+    <string name="share_label">Check with YUGA</string>
+    <string name="process_text_label">Check with YUGA</string>
 </resources>

@@ -4,6 +4,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 import threat.v2.CharEncoder
+import threat.v2.TextNorm
 import java.io.File
 
 /** Phase 3 parity: Kotlin preprocessing gives the same model input ids as Python on the 200 parity samples. */
@@ -16,8 +17,8 @@ class CharEncoderParityTest {
         for (i in 0 until cases.length()) {
             val c = cases.getJSONObject(i)
             // messages: raw text -> Kotlin normaliser -> encoder (the full app path)
-            // URLs: Python canonical form -> encoder (the Kotlin URL normaliser is ported in Phase 6)
-            val input = if (normalizeFirst) Normalizer.normalize(c.getString("raw")) else c.getString("input")
+            // URLs: Python canonical form -> encoder (UrlNorm.parse is checked separately in EngineV2ParityTest)
+            val input = if (normalizeFirst) TextNorm.normalize(c.getString("raw")) else c.getString("input")
             val want = c.getJSONArray("ids").let { a -> LongArray(a.length()) { a.getLong(it) } }
             assertArrayEquals("$model ${c.getString("id")}", want, enc.encode(input))
         }

@@ -9,8 +9,8 @@ PY=.venv/bin/python
 $PY tests/test_preprocessing.py
 $PY ml/data/build_messages.py          # Phase 2 dataset (scam vs not-scam), used by Phase 3 training
 $PY ml/data/build_urls.py              # Phase 2 URL dataset with time-based test
-if [[ "${SKIP_TRAIN:-0}" != "1" ]]; then
-  # current (v1) models: still trained on the old UCI/PhiUSIIL pipeline until Phase 3 replaces them
+if [[ "${V1:-0}" == "1" && "${SKIP_TRAIN:-0}" != "1" ]]; then
+  # v1 models (old UCI/PhiUSIIL pipeline, archived app in archive/android/v1_app): only with V1=1
   $PY ml/message_model/prepare_uci.py
   $PY ml/message_model/build_dataset.py
   $PY ml/message_model/train.py
@@ -20,10 +20,8 @@ if [[ "${SKIP_TRAIN:-0}" != "1" ]]; then
   $PY ml/url_model/add_tranco.py
   $PY ml/url_model/train.py
 fi
-scripts/build_detectors.sh             # Phase 3 v2 detectors (.pte, rules, feed); the app switches to them in Phase 6
-$PY ml/message_model/export_android_bin.py
-$PY ml/url_model/export_android_json.py
-$PY ml/eval/export_engine_goldens.py
+scripts/build_detectors.sh             # v2 detectors (.pte, rules, feed), policy, golden suite, evaluation
+$PY ml/eval/export_engine_v2_assets.py # engine config + Kotlin parity fixtures (Phase 6)
+[[ -f artifacts/llm/bundles.jsonl ]] && $PY ml/llm/export_llm_assets.py   # Llama prompt/validator config + fixtures
 scripts/copy_assets_to_android.sh
-$PY tests/run_golden.py
-$PY tests/test_explain.py
+echo "Android: cd android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug (see docs/HANDOFF.md)"

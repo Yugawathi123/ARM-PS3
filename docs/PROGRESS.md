@@ -185,4 +185,27 @@ training twice gives the same model. Full numbers: `docs/EVALUATION.md` §4.
 - `scripts/export_llama.sh` records the `.pte` build and sha256. SpinQuant not used (gated download).
 - Details: docs/EVALUATION.md §6.
 
-## Next: Phase 6, Android app rewrite (waiting for OK)
+## Phase 6: Android app rewrite + Bug 2 fix (built, 2026-12-04, CHECKPOINT 6; no phone run yet)
+- **Kotlin v2 engine** (`android/app/src/main/java/threat/v2/`): URL normaliser (Python `urlsplit`/`parse_qsl`/
+  `unquote`/`ip_address`, raw punycode codec, tldextract PSL incl. private suffixes, UTS #39 skeleton, mixed-script
+  check from Python's own Unicode tables), brand matcher, feed Bloom, rules v2 (negation blanking per code point),
+  entities, policy v2, engine with per-detector guards (a failing detector → INCONCLUSIVE, never SAFE), char-CNNs via
+  ExecuTorch `Module`. One copy of every rule/list/regex: `ml/eval/export_engine_v2_assets.py` → `engine_v2.json` etc.
+- **Parity (JVM)**: `EngineV2ParityTest` = Python on **5158/5158 URLs** (every UrlInfo field) and **4208/4208 full
+  evidence objects** (golden 301 + message test split + 3000 test URLs + injected failures: input type, entities,
+  1222 signals with facts/spans, 200 word-highlight sets, policy row, template, detector statuses, HMAC). The char-CNN
+  outputs are replayed from Python there; the `.pte` itself is compared on the phone by `OnDeviceTest` (written,
+  not run: no phone attached). Kotlin unit tests 15/15.
+- **App** (`yuga.app`, Compose + Material 3, MVVM): Check (paste, Share, text selection), Result (badge Safe-looking /
+  Suspicious / High Risk / Inconclusive, headline, reasons, message with rule spans + model words highlighted, links,
+  action buttons incl. dial 1930), History (SQLCipher, passphrase wrapped by an Android Keystore key, OTP/account
+  numbers masked, 30-day purge), Settings (high contrast, Llama on/off, save history, model/rule versions + asset
+  sha256). Llama 3.2 1B runs after the verdict for HIGH_RISK/SUSPICIOUS only; the template is shown at once.
+- **Permissions**: merged manifest has no INTERNET / SMS / notification / network-state permission (removed with
+  `tools:node="remove"`), `allowBackup=false`, backup + device-transfer rules exclude everything.
+- **Bug 2**: application id `in.yuga.threatassistant`, name "YUGA Scam Check", release signing from a gitignored
+  keystore (`scripts/make_release_key.sh`, you run it). Whether ColorOS stops warning can only be checked on the phone.
+- v1 app + v1 Kotlin detectors moved to `archive/android/v1_app/` (not deleted). App assets folder now holds only the
+  v2 files (copy script removes stale v1 copies; sources stay in `artifacts/`).
+
+## Next: Phase 7, evaluation + benchmarks (waiting for OK)

@@ -1,11 +1,11 @@
 # YUGA: Handoff (read this first in a new session)
 
-Last updated: 2026-12-03, after **Phase 3 / CHECKPOINT 3**.
+Last updated: 2026-12-04, after **Phase 6 / CHECKPOINT 6**.
 
 ## Where things are
 | What | Where |
 |---|---|
-| Repo (the only working copy) | `C:\Users\yuga\YUGA` = `/mnt/c/Users/yuga/YUGA` in WSL. Branch **`restructure-v2`** (not pushed, not merged) |
+| Repo (the only working copy) | `C:\Users\yuga\YUGA` = `/mnt/c/Users/yuga/YUGA` in WSL. Branch **`restructure-v2`** (pushed to GitHub, not merged) |
 | Python env (training, tests) | `.venv` in the repo → symlink to `~/.venvs/yuga` in WSL (torch CUDA, sklearn) |
 | ExecuTorch export env (Phase 3/5) | `~/et-env` in WSL (ExecuTorch 1.4.0, torch 2.13 CPU) |
 | ExecuTorch checkout + Llama `.pte` | `~/executorch/llama3_2_1b_8da4w.pte` (1.7 GB), `..._emb.pte` (0.8 GB) |
@@ -29,8 +29,9 @@ Stale copies, safe for you to delete once you're happy:
 | 3 Train / calibrate / export detectors | ✅ **CHECKPOINT 3** | YAML rules (20 + 15 checks), message char-CNN (test recall 98.8%, FPR 1.09%), URL char-CNN (time-split recall 69%, FPR 0.17%), brand matcher, feed Bloom, `.pte` parity within 1e-5. `scripts/build_detectors.sh` |
 | 4 Policy + 300 golden cases | ✅ **CHECKPOINT 4** | Policy v2 (7 rows, `policy.yaml`), engine + evidence v2, golden 299/301 (2 documented XFAIL, 0 benign HIGH_RISK). End-to-end: messages recall 98.8% / FPR 0.54%; URLs recall 67.2% / FPR 0.17% (URL recall target not met). Message model retrained with synthetic Indian benign |
 | 5 Llama 3.2 1B (jobs A+B, validator) | ✅ **CHECKPOINT 5** | Guided JSON 100% valid; Llama reasons off (22% wrong); headline grounding check → 25/64 Llama headlines shown, rest template. PC latency 1.9 s (KV cache) / 6.7 s median (Android 1.4.0 two-call flow). Kotlin port + parity 296 prompts / 672 validator fixtures. No phone run yet |
-| 6 Android app rewrite (+ Bug 2 fix) | ⏳ next | wire `threat/v2/llm/LlmEngineV2` into the UI; verify context reuse between `generate` calls on a phone (would cut the explanation from 2 prefills to 1) |
-| 7 Evaluation + benchmarks | – | |
+| 6 Android app rewrite (+ Bug 2 fix) | ✅ **CHECKPOINT 6** (built, not yet on a phone) | Kotlin v2 engine = Python on 4208/4208 evidence objects and 5158/5158 URLs (JVM). Compose app: Check / Result / History (SQLCipher + Keystore, masked, 30 days) / Settings. No internet/SMS permissions. App id `in.yuga.threatassistant`, release signing script. Phone tests written (`OnDeviceTest`) |
+| 6b On-phone run | ⏳ needs your phone | install, push Llama, run `OnDeviceTest`, check the ColorOS popup, measure; KV-cache reuse between the two `generate` calls still unverified |
+| 7 Evaluation + benchmarks | – | after the phone run |
 
 ## CI (GitHub Actions)
 `.github/workflows/tests.yml`: job `fast-tests` (rules, URL, policy; no models) and job `golden` (needs the 7 model
@@ -62,7 +63,7 @@ git status && git log --oneline | head -5        # expect a clean tree on restru
 claude
 ```
 First message to Claude:
-> Read docs/HANDOFF.md, docs/BUILD_BRIEF.md and docs/PROGRESS.md. We are at CHECKPOINT 3. Go Phase 4.
+> Read docs/HANDOFF.md, docs/BUILD_BRIEF.md and docs/PROGRESS.md. We are at CHECKPOINT 6.
 
 ## Useful commands
 ```bash
@@ -77,6 +78,21 @@ scripts/fetch_raw_data.sh                        # re-download raw data (hash-ch
 JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
   cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
 ```
+
+## Phase 6: on your phone (OPPO A79, USB debugging on)
+From WSL, with `ADB=/mnt/c/Users/yuga/AppData/Local/Android/Sdk/platform-tools/adb.exe`:
+```bash
+.venv/bin/python ml/eval/export_engine_v2_assets.py && bash scripts/copy_assets_to_android.sh   # if rules/models changed
+cd android && cmd.exe /c "set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr&& gradlew.bat :app:testDebugUnitTest :app:assembleDebug"
+$ADB uninstall com.example.myapplication            # the old app (different id, so both could coexist)
+$ADB install -r app/build/outputs/apk/debug/app-debug.apk   # then open YUGA once
+cd .. && ADB=$ADB bash scripts/push_llama.sh           # 0.8 GB Llama + tokenizer into the app's folder
+cd android && cmd.exe /c "set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr&& gradlew.bat :app:connectedDebugAndroidTest"
+$ADB logcat -d -s YUGA_TEST                          # .pte diffs, engine verdicts, Llama times
+```
+Or in Android Studio: open `C:\Users\yuga\YUGA\android`, Run 'app', then right-click `OnDeviceTest` → Run.
+Signed release build (for the ColorOS check): `bash scripts/make_release_key.sh` once (you choose the password; back
+up `android/yuga-release.jks`), then `gradlew.bat :app:assembleRelease`.
 
 ## Phase 5 commands
 ```bash

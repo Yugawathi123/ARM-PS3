@@ -2,7 +2,7 @@ package threat.v2.llm
 
 import org.json.JSONArray
 import org.json.JSONObject
-import threat.PyText
+import threat.v2.PyText
 import java.util.Locale
 import java.util.regex.Pattern
 

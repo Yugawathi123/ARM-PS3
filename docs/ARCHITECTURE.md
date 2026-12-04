@@ -93,14 +93,27 @@ template}, `latency_ms`, and bundle versions. No `aggregate_risk_score`.
 
 | Component | Location | Status |
 |---|---|---|
-| Normalizer | text: `core/normalizer.py` + `Normalizer.kt`; URL: `core/url/normalize.py` | URL part done in Python (defang, `?url=` unwrapping, punycode, eTLD+1 with private PSL, TS #39 skeleton); Kotlin URL port in Phase 6. UPI/amount entities and the 4 KB cap: done in Phase 4 (`core/entities.py`, `core/engine.py`) |
-| Rule engine | `shared/rules/{message,url}_rules.yaml`, `core/rule_engine.py` | **v2 done (Phase 3)**: 20 message rules + 15 URL checks, severity low/medium/critical, negation blanking, positive + negative tests per rule (`tests/test_rules.py`). Kotlin port: Phase 6 |
+| Normalizer | text: `core/normalizer.py`; URL: `core/url/normalize.py`; Kotlin `threat/v2/{Py,Url,Rules}.kt` | Python + **Kotlin done** (defang, `?url=` unwrapping, punycode, eTLD+1 with private PSL, TS #39 skeleton); Kotlin = Python on 5158 URLs (`EngineV2ParityTest`). UPI/amount entities and the 4 KB cap: done in Phase 4 (`core/entities.py`, `core/engine.py`) |
+| Rule engine | `shared/rules/{message,url}_rules.yaml`, `core/rule_engine.py` | **v2 done (Phase 3)**: 20 message rules + 15 URL checks, severity low/medium/critical, negation blanking, positive + negative tests per rule (`tests/test_rules.py`). **Kotlin port done (Phase 6)**, same expanded regexes from `engine_v2.json` |
 | Message classifier | `ml/message_model/{train_cnn,calibrate}.py`, `ml/common/` | **v2 done**: char-CNN (307k params), scam vs not_scam, temperature-calibrated, threshold by benign FPR ≤ 2%, exact per-character attribution, `message_v2.pte` (XNNPACK) |
 | URL detector | `ml/url_model/`, `core/url/` | **v2 done**: char-CNN lexical model (271k params, `url_v2.pte`), brand look-alike matcher (`shared/brands/brand_list.csv`), offline feed Bloom filter, shortener / user-content / TLD checks |
 | Allowlist | `shared/allowlist/etld1_allowlist.txt` (generated), `core/url/lists.py` | **v2**: exact eTLD+1, Tranco top 10k + official brand domains, without shorteners and user-content platforms. Skips look-alike checks; in policy v2 it lowers only the ML bands of allowlisted links (row 4) |
-| Policy | `shared/policy/policy.yaml`, `core/policy_v2.py`; Kotlin `Policy.kt` still v1 | **v2 in Python** (Phase 4): table-driven 7 rows, ML alone never HIGH_RISK, failure → INCONCLUSIVE. Kotlin port in Phase 6 |
-| Engine | `core/engine.py` (v2), `core/entities.py`, `core/ml_detectors.py`; v1 `core/analyze.py` kept | v2 writes evidence v2 (`shared/schema/evidence_v2.json`); golden suite `tests/run_golden_v2.py` |
-| Llama A+B, validator | `core/explain_v2.py`, `shared/llm/`, `ml/llm/`; Kotlin `threat/v2/llm/` | **v2 done (Phase 5)**: guided JSON, headline + action picks, validator; Kotlin port with parity fixtures. The app UI still uses v1 (`LlmEngine.kt`) until Phase 6 |
+| Policy | `shared/policy/policy.yaml`, `core/policy_v2.py`; Kotlin `threat/v2/Rules.kt` `PolicyV2` | **v2** (Phase 4): table-driven 7 rows, ML alone never HIGH_RISK, failure → INCONCLUSIVE. Kotlin port done (Phase 6) |
+| Engine | `core/engine.py` (v2), `core/entities.py`, `core/ml_detectors.py`; v1 `core/analyze.py` kept | v2 writes evidence v2 (`shared/schema/evidence_v2.json`); golden suite `tests/run_golden_v2.py`. Kotlin `EngineV2` (Phase 6): same evidence on 4208/4208 cases |
+| Llama A+B, validator | `core/explain_v2.py`, `shared/llm/`, `ml/llm/`; Kotlin `threat/v2/llm/` | **v2 done (Phase 5)**: guided JSON, headline + action picks, validator; Kotlin port with parity fixtures; wired into the app (Phase 6) |
 | Schema | `shared/schema/evidence_v1.json` → `evidence_v2.json` | v1 |
 | Golden suite | `shared/golden/cases_v1.json`, `tests/run_golden.py` | 13 cases |
-| Parity / regression | `ml/eval/parity_test.py`, `CharEncoderParityTest.kt`; v1: `ml/eval/repro/`, `EngineParityTest.kt` | v2: PyTorch = ExecuTorch runtime within 1e-5 on 200 samples per model; Kotlin encoder = Python ids. On-phone run pending (no adb device) |
+| Parity / regression | `ml/eval/parity_test.py`, `CharEncoderParityTest.kt`; v1: `ml/eval/repro/`, `EngineParityTest.kt` | v2: PyTorch = ExecuTorch runtime within 1e-5 on 200 samples per model; Kotlin encoder = Python ids; Kotlin engine = Python (JVM, models replayed). On-phone `.pte` + engine + Llama test written (`androidTest/.../OnDeviceTest.kt`), not run yet (no adb device). v1 parity archived |
+
+## Android app (Phase 6)
+- `yuga.app` (namespace) / application id `in.yuga.threatassistant`. Compose + Material 3, one `MainViewModel`.
+- Ingestion tier 0 only: paste, `ACTION_SEND` text/plain, `ACTION_PROCESS_TEXT`. No SMS, notification-listener,
+  app-scan, background-service or internet permission (merged manifest checked).
+- Startup loads nothing heavy; the engine assets load in the background, the two `.pte` models on first check
+  (copied out of the APK once, named by hash), Llama on the first warning that needs an explanation.
+- Evidence → template explanation at once → (HIGH_RISK/SUSPICIOUS, Llama on) `LlmEngineV2.explain` → validator →
+  the UI swaps in Llama's headline/actions only when status = validated.
+- History: SQLCipher DB, random 32-byte passphrase encrypted with an AES-GCM Android Keystore key; stores verdict,
+  shown headline, signal facts, action ids and the **masked** text (`Masker`: 4-8 digit codes fully hidden, 9+ digit
+  numbers keep the last 4, extracted phones/amounts kept); rows older than 30 days are deleted on every open/save.
+- `input_hmac_sha256` uses a per-install Keystore HMAC key (Python uses a fixed test key).
