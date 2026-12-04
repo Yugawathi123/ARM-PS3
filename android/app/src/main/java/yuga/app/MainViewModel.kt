@@ -108,7 +108,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val t = c.llamaTokenizer
         llamaStatus = when {
             m == null || t == null -> "Not installed. Copy the model and tokenizer.model to ${c.llamaDir.absolutePath} " +
-                    "(scripts/push_llama.sh). Until then YUGA shows its fixed explanations."
+                    "(scripts/push_llama.sh). Until then Expose shows its fixed explanations."
             else -> {
                 val e = c.llm()
                 "${m.name} (${m.length() / 1_000_000} MB). " + when {
