@@ -68,7 +68,7 @@ EXAMPLE_SAFE_ASSISTANT = ('{"headline": "No warning signs were found in this mes
 # token is processed on each request, twice on Android 1.4.0 (see LlmEngineV2.kt).
 # Tried on dev without any example (2.4): the model then only closed the forced headline start and copied the whole
 # action list, adding nothing over the template. With the example it names a warning sign, but sometimes copies the
-# example's "OTP" into unrelated cases (see docs/EVALUATION.md 6).
+# example's "OTP" into unrelated cases (see docs/EVALUATION_NOTES.md 6).
 EXAMPLES = [(EXAMPLE_USER, EXAMPLE_ASSISTANT)]
 
 
@@ -160,7 +160,7 @@ def chat_prompt(ev):
 # Llama writes the headline (job A) and picks the actions (job B). Reason sentences come from the fixed facts:
 # in the Phase 5 hand review, 13 of 64 Llama-written reason sentences on the held-out split were wrong or misleading
 # (e.g. "Requesting a PIN to pay is a red flag" for a PIN-to-RECEIVE scam), while headlines and action picks were
-# reliable. Set LLM_REASONS = True only for a model that passes that review (docs/EVALUATION.md 6).
+# reliable. Set LLM_REASONS = True only for a model that passes that review (docs/EVALUATION_NOTES.md 6).
 LLM_REASONS = False
 
 

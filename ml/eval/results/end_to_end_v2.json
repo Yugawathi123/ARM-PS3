@@ -69,7 +69,7 @@
    "scam|row5|combined_signals": 78,
    "scam|row7|nothing_found": 1
   },
-  "seconds": 28.3
+  "seconds": 16.0
  },
  "messages_excluded_spam_slice": {
   "SUSPICIOUS": 62,
@@ -590,7 +590,7 @@
    "deep|phishing|row7|nothing_found": 597
   },
   "sampled": null,
-  "seconds": 115.1
+  "seconds": 107.3
  },
  "acceptance": {
   "messages": {

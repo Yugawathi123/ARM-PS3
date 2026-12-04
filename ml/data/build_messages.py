@@ -4,9 +4,9 @@ Run:  .venv/bin/python ml/data/build_messages.py
 Writes:
   ml/data/processed/messages.jsonl        every kept message with label, origin, group and split
   ml/data/splits/messages_splits.csv      id, sha256(text), split  (the committed split definition)
-  ml/data/processed/messages_report.json  counts used by docs/EVALUATION.md
+  ml/data/processed/messages_report.json  counts used by docs/EVALUATION_NOTES.md
 
-Label policy (docs/EVALUATION.md):
+Label policy (docs/EVALUATION_NOTES.md):
   scam      = smishing / fraud (Mishra-Soni "smishing", synthetic scam sets, your real scam seed)
   not_scam  = legitimate messages ("ham"), including OTPs, bank alerts and real-brand promotions
   excluded  = generic "spam" (UCI / Mishra-Soni "spam", carnageiron "spam"): marketing and scams are
