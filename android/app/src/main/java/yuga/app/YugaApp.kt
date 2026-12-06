@@ -91,7 +91,16 @@ class AppContainer(private val ctx: Context) {
         llm?.let { return it }
         val m = llamaModel ?: return null
         val t = llamaTokenizer ?: return null
-        return LlmEngineV2(m.absolutePath, t.absolutePath, explain).also { llm = it }
+        return LlmEngineV2(m.absolutePath, t.absolutePath, explain, ::aroundLlamaLoad).also { llm = it }
+    }
+
+    /**
+     * Phase 7 crash on the phone (SIGBUS in Module.forward of the char-CNN, right after Llama had loaded): loading
+     * Llama resets ExecuTorch's process-wide thread pool, and .pte programs loaded before keep a pointer to the old
+     * one. So: no char-CNN runs while Llama loads (same lock), and every char-CNN is reloaded after a Llama load.
+     */
+    private fun aroundLlamaLoad(load: () -> Unit) = synchronized(NativeLock) {
+        try { load() } finally { PteScorer.invalidateAll() }
     }
 
     /** The Llama engine only if it was already created (never loads the model). */
@@ -108,13 +117,27 @@ class AppContainer(private val ctx: Context) {
     val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 }
 
+/** One lock for every ExecuTorch call that touches the shared thread pool's lifetime (see aroundLlamaLoad). */
+object NativeLock
+
 /** Runs a char-CNN .pte: ids int64 (1, max_len) -> (logit (1,), attribution (1, max_len)). */
 class PteScorer(private val path: String) : CharScorer {
-    private val module: Module by lazy { Module.load(path) }
+    companion object {
+        @Volatile private var generation = 0
+        /** After a Llama load: every char-CNN loads its program again before its next run. */
+        fun invalidateAll() { generation++ }
+    }
 
-    @Synchronized
-    override fun run(ids: LongArray, input: String): RawScore {
-        val out = module.forward(EValue.from(Tensor.fromBlob(ids, longArrayOf(1, ids.size.toLong()))))
-        return RawScore(out[0].toTensor().dataAsFloatArray[0], out[1].toTensor().dataAsFloatArray)
+    private var module: Module? = null
+    private var loadedAt = -1
+
+    override fun run(ids: LongArray, input: String): RawScore = synchronized(NativeLock) {
+        if (module == null || loadedAt != generation) {
+            module?.let { runCatching { it.destroy() } }
+            module = Module.load(path)
+            loadedAt = generation
+        }
+        val out = module!!.forward(EValue.from(Tensor.fromBlob(ids, longArrayOf(1, ids.size.toLong()))))
+        RawScore(out[0].toTensor().dataAsFloatArray[0], out[1].toTensor().dataAsFloatArray)
     }
 }

@@ -99,7 +99,7 @@ class BenchmarkTest {
             val deadline = args.getString("llamaDeadlineMs")?.toLong() ?: 240_000L
             val fx = JSONObject(testAsset("llm_fixtures.json")).getJSONArray("prompt_cases")
             val cases = (0 until fx.length()).map { fx.getJSONObject(it) }.filter { it.getBoolean("llm_applicable") }.take(n)
-            val llm = LlmEngineV2(llamaFile.absolutePath, tok.absolutePath, c.explain)
+            val llm = c.llm()!!                              // the app's own engine: same load lock + char-CNN reload
             val runs = JSONArray()
             for (o in cases) {
                 val r = llm.explain(ExplainV2.evidenceFromJson(o.getJSONObject("ev")), deadline)
