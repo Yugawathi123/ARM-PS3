@@ -41,6 +41,9 @@ class LlmEngineV2(
     private val modelPath: String,
     private val tokenizerPath: String,
     private val x: ExplainV2,
+    /** Wraps the model load. Loading Llama resets ExecuTorch's shared thread pool, which leaves other loaded .pte
+     *  programs (the char-CNNs) pointing at freed threads: the app passes a lock + "reload the char-CNNs" here. */
+    private val aroundLoad: (() -> Unit) -> Unit = { it() },
 ) : ComponentCallbacks2 {
     companion object {
         private const val SEQ_LEN = 1024                 // the .pte was exported with max_seq_len 1024
@@ -71,7 +74,7 @@ class LlmEngineV2(
         module?.let { return it }
         val t0 = System.currentTimeMillis()
         val m = LlmModule(modelPath, tokenizerPath, 0f)
-        m.load()                                             // throws on failure in 1.4.0
+        aroundLoad { m.load() }                              // throws on failure in 1.4.0
         lastLoadMs = System.currentTimeMillis() - t0
         module = m
         return m

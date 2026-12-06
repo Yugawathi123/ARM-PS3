@@ -67,6 +67,20 @@ class OnDeviceTest {
         assertEquals(diffs.joinToString("\n"), g.length(), same)
     }
 
+    /** Regression (Phase 7 crash): a check after Llama has loaded must still work (Llama's load resets ExecuTorch's
+     *  shared thread pool; the char-CNNs are reloaded after it). Skipped when Llama is not installed. */
+    @Test fun checksStillWorkAfterLlamaLoads() = runBlocking<Unit> {
+        val c = app.container
+        val before = c.engine.analyze("Your SBI KYC is pending, update now at http://sbi-kyc-update.top/login").verdict
+        val llm = c.llm()
+        assumeTrue("Llama not installed", llm != null)
+        llm!!.explain(ExplainV2.evidenceFromJson(JSONObject(testAsset("llm_fixtures.json")).getJSONArray("prompt_cases")
+            .let { a -> (0 until a.length()).map { a.getJSONObject(it) }.first { it.getBoolean("llm_applicable") } }.getJSONObject("ev")))
+        val after = c.engine.analyze("Your SBI KYC is pending, update now at http://sbi-kyc-update.top/login").verdict
+        Log.i("YUGA_TEST", "check after Llama load: $before -> $after")
+        assertEquals(before, after)
+    }
+
     /** History is encrypted at rest and stores only masked text. */
     @Test fun historyIsEncryptedAndMasked() {
         val c = app.container
