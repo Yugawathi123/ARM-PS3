@@ -61,7 +61,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun check(text: String = input, source: String = "paste") {
         if (text.isBlank() || checking) return
         input = text
-        llmJob?.cancel()
+        stopExplaining()
         checking = true
         viewModelScope.launch {
             val ev = withContext(Dispatchers.Default) { c.engine.analyze(text, source) }
@@ -90,7 +90,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun newCheck() { llmJob?.cancel(); result = null; input = "" }
+    /** Cancelling the coroutine alone would not stop the native generate() call: stop Llama too. */
+    private fun stopExplaining() { llmJob?.cancel(); c.llmIfLoaded()?.cancel() }
+
+    fun newCheck() { stopExplaining(); result = null; input = "" }
+
+    override fun onCleared() { stopExplaining() }
 
     fun loadHistory() = viewModelScope.launch {
         history = withContext(Dispatchers.IO) { runCatching { c.history.list() }.getOrElse { message = "History could not be opened: ${it.message}"; emptyList() } }

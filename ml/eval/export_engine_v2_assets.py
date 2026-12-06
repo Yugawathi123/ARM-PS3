@@ -56,6 +56,7 @@ def engine_config(eng):
             "version": m["version"],
             "negations": [x(p) for p in m["negations"]],
             "rules": [{"id": r["id"], "severity": r["severity"], "fact": r["fact"], "link": r.get("link"),
+                       "computed": r.get("computed"),
                        "all": [x(p) for p in r.get("all", [])], "any": [x(p) for p in r.get("any", [])],
                        "none": [x(p) for p in r.get("none", [])]} for r in m["rules"]],
             "tests": {r["id"]: r.get("tests", {}) for r in m["rules"]},
@@ -170,6 +171,18 @@ def main():
     test_urls = [r for r in test_urls if r["split"] == "test_time"]
     rng.shuffle(test_urls)
     inputs += [{"id": r["id"], "input": r["url"], "fail": []} for r in test_urls[:3000]]
+    # Phase 7: disguised text (look-alike letters, leetspeak, injection lines), so the parity test covers
+    # core/deobfuscate.py and the widened msg.ai_instruction rule. Built by ml/eval/adversarial.py.
+    adv = ROOT / "artifacts" / "eval" / "adversarial_v2.jsonl"
+    if adv.exists():
+        a = [json.loads(l) for l in open(adv, encoding="utf-8")]
+        a = [c for c in a if c["source"] in ("msg_test", "golden") and c["transform"] != "original"]
+        rng.shuffle(a)
+        inputs += [{"id": "adv." + c["id"], "input": c["text"], "fail": []} for c in a[:600]]
+        inputs += [{"id": f"deob.{i}", "input": t, "fail": []} for i, t in enumerate([
+            "Take 500μg twice a day.", "Привет, как дела? See you at 5.", "Meet at 10am, parking is Rs50.",
+            "Use code SAVE50 on your 2nd order", "ΑΒΓ Bank: y0ur P1N", "Y0UR P4YTM KYC H45 B33N 5U5P3ND3D",
+            "c0ll3ct r3qu35t", "ѕbі", "Аpple ID lоcked, vеrify at аpple-id.top", "x4y abc 4bc d3f"])]
     inputs += [{"id": "fail." + f, "input": "URGENT: your KYC expires today, update at http://sbi-kyc.top/login",
                 "fail": [f]} for f in ("rules", "message_model", "url_checks", "url_model", "link_extraction")]
 

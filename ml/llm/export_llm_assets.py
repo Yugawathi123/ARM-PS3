@@ -64,6 +64,9 @@ def main():
             val_cases.append({"name": name, "ev": T.EV[v], "completion": comp, "llm_reasons": mode,
                               "status": r["status"], "text": r["text"]})
     by_id = {b["id"]: b for b in bundles}
+    inj = ROOT / "artifacts" / "llm" / "bundles_injection.jsonl"      # Phase 7 prompt-injection set (optional)
+    if inj.exists():
+        by_id.update({b["id"]: b for b in map(json.loads, open(inj, encoding="utf-8"))})
     for gf in sorted((ROOT / "artifacts" / "llm").glob("generations_*.jsonl")):
         for l in open(gf, encoding="utf-8"):
             g = json.loads(l)

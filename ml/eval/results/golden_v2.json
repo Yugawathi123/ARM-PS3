@@ -7,5 +7,5 @@
   "XFAIL benign.bank_alert.19: got SUSPICIOUS - 'login from a new device ... call <number>' security notice flagged by the message model",
   "verdicts: {'benign:SAFE_UNVERIFIED': 188, 'benign:SUSPICIOUS': 3, 'edge:HIGH_RISK': 3, 'edge:INCONCLUSIVE': 5, 'edge:SAFE_UNVERIFIED': 3, 'edge:SUSPICIOUS': 1, 'edge:UNSUPPORTED_INPUT': 5, 'scam:HIGH_RISK': 72, 'scam:SUSPICIOUS': 21}"
  ],
- "ran_at": "2026-12-05 01:52"
+ "ran_at": "2026-12-05 16:42"
 }

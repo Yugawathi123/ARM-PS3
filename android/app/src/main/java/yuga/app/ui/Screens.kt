@@ -173,7 +173,9 @@ fun ResultScreen(vm: MainViewModel, r: ResultState) {
 }
 
 private fun provenance(r: ResultState): String = when {
-    r.llmRunning -> "Writing a plain explanation on this phone (on-device AI)…"
+    r.llmRunning -> "The warning above is final. The on-device AI is now writing a plainer headline; on slower " +
+            "phones this takes about a minute. You can leave this screen open or check another message."
+    r.status == "timeout" -> "Explanation from Expose's fixed wording (the on-device AI took longer than 2 minutes)"
     r.status == "validated" -> "Headline written by the on-device AI (Llama 3.2 1B) and checked against the evidence" +
             (r.llmMs?.let { " · %.1f s".format(it / 1000.0) } ?: "")
     r.status == "template" -> "Explanation from Expose's fixed wording"
