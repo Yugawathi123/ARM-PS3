@@ -18,6 +18,7 @@ import uuid
 from functools import lru_cache
 from pathlib import Path
 
+from core.deobfuscate import deobfuscate
 from core.normalizer import normalize, classify_input
 from core.rule_engine import RuleEngine, extract_links
 from core.url import lists
@@ -191,7 +192,7 @@ class Engine:
     def _message_ml(self, text):
         from core.ml_detectors import message_model
         m = message_model()
-        r = m.score(text)
+        r = m.score(deobfuscate(text).clean)      # the model reads the de-disguised text; highlights use the original
         if r["band"] == "none":
             return {}
         return {"id": "ml.message", "detector": m.name, "model_version": m.version,

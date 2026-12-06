@@ -40,6 +40,65 @@ data class Highlight(val text: String, val span: List<Int>, val weight: Double) 
 class Link(val raw: String, val info: UrlInfo, val official: Boolean)
 
 /** core/normalizer.py (text part) */
+/**
+ * core/deobfuscate.py: look-alike letters (Cyrillic/Greek inside Latin words) and leetspeak (y0ur, P1N) mapped back
+ * to Latin letters, one code point for one, so spans stay valid. Same word ranges and conditions as Python.
+ */
+class Deob(confusables: Map<Int, String>) {
+    class Result(val clean: String, val homoglyphWords: Int, val leetWords: Int, val span: List<Int>?)
+
+    private val hg: Map<Int, Int> = confusables.entries
+        .filter { (cp, t) -> cp in LO..HI && t.codePointCount(0, t.length) == 1 && t[0].code < 128 && isAsciiLetter(t[0].code) }
+        .associate { (cp, t) -> cp to t[0].code }
+
+    companion object {
+        const val LO = 0x370
+        const val HI = 0x4FF
+        private val LEET = mapOf('0'.code to 'o'.code, '1'.code to 'i'.code, '3'.code to 'e'.code,
+            '4'.code to 'a'.code, '5'.code to 's'.code, '7'.code to 't'.code)
+        fun isAsciiLetter(c: Int) = c in 'a'.code..'z'.code || c in 'A'.code..'Z'.code
+        private fun isDigit(c: Int) = c in '0'.code..'9'.code
+        private fun wordChar(c: Int) = isAsciiLetter(c) || isDigit(c) || c in LO..HI
+        private fun okLeet(c: Int) = isAsciiLetter(c) || c in LEET
+    }
+
+    private fun leetCandidate(w: IntArray, s: Int, e: Int): Boolean {
+        if ((s until e).count { isAsciiLetter(w[it]) } < 2) return false
+        var run = 0
+        for (k in s until e) { run = if (isDigit(w[k])) run + 1 else 0; if (run >= 3) return false }
+        return (s + 1 until e - 1).any { i ->
+            w[i] in LEET && okLeet(w[i - 1]) && okLeet(w[i + 1]) && (isAsciiLetter(w[i - 1]) || isAsciiLetter(w[i + 1]))
+        }
+    }
+
+    fun run(text: String): Result {
+        val c = text.codePoints().toArray()
+        var nHg = 0
+        var first: List<Int>? = null
+        val leet = ArrayList<IntArray>()
+        var i = 0
+        while (i < c.size) {
+            if (!wordChar(c[i])) { i++; continue }
+            var j = i
+            while (j < c.size && wordChar(c[j])) j++
+            if ((i until j).count { isAsciiLetter(c[it]) } >= 2 && (i until j).any { c[it] in hg }) {
+                for (k in i until j) c[k] = hg[c[k]] ?: c[k]
+                nHg++
+                if (first == null) first = listOf(i, j)
+            }
+            if (leetCandidate(c, i, j)) leet.add(intArrayOf(i, j))
+            i = j
+        }
+        if (leet.size < 2) leet.clear()
+        for ((s, e) in leet.map { it[0] to it[1] }) {
+            val upper = (s until e).filter { isAsciiLetter(c[it]) }.all { c[it] in 'A'.code..'Z'.code }
+            for (k in s until e) LEET[c[k]]?.let { c[k] = if (upper) it - 32 else it }
+        }
+        if (first == null && leet.isNotEmpty()) first = listOf(leet[0][0], leet[0][1])
+        return Result(String(c, 0, c.size), nHg, leet.size, first)
+    }
+}
+
 object TextNorm {
     private val zeroWidth = setOf(0x200b, 0x200c, 0x200d, 0x2060, 0xfeff, 0x00ad)
 
@@ -85,7 +144,8 @@ object TextNorm {
 /** core/rule_engine.py (+ normalizer.extract_urls, entities.py) */
 class RulesV2(private val a: EngineAssets, private val n: UrlNorm, private val brands: Brands) {
     private class MsgRule(val id: String, val severity: String, val fact: String, val link: String?,
-                          val all: List<Regex>, val any: List<Regex>, val none: List<Regex>)
+                          val all: List<Regex>, val any: List<Regex>, val none: List<Regex>, val computed: String?)
+    val deob = Deob(a.confusables)
 
     private val mr = a.cfg.getJSONObject("message_rules")
     private val ur = a.cfg.getJSONObject("url_rules")
@@ -96,7 +156,8 @@ class RulesV2(private val a: EngineAssets, private val n: UrlNorm, private val b
             val o = arr.getJSONObject(i)
             MsgRule(o.getString("id"), o.getString("severity"), o.getString("fact"),
                 if (o.isNull("link")) null else o.getString("link"),
-                o.getJSONArray("all").rx(), o.getJSONArray("any").rx(), o.getJSONArray("none").rx())
+                o.getJSONArray("all").rx(), o.getJSONArray("any").rx(), o.getJSONArray("none").rx(),
+                if (o.isNull("computed")) null else o.getString("computed"))
         }
     }
     private val checks = ur.getJSONObject("checks")
@@ -136,13 +197,19 @@ class RulesV2(private val a: EngineAssets, private val n: UrlNorm, private val b
     fun messageSignals(text0: String, links0: List<Link>?): List<SignalV2> {
         val text = TextNorm.normalize(text0)
         val links = links0 ?: extractLinks(text)
-        val t = blankNegations(text)
+        val d = deob.run(text)                 // same length in code points: spans in d.clean are spans in text
+        val t = blankNegations(d.clean)
         val hasLink = links.isNotEmpty()
         val hasUnofficial = links.any { !it.official }
         val out = ArrayList<SignalV2>()
         for (r in rules) {
             if (r.link == "any" && !hasLink) continue
             if (r.link == "unofficial" && !hasUnofficial) continue
+            if (r.computed == "disguised_text") {
+                if (d.homoglyphWords >= 1 || d.leetWords >= 3)
+                    out.add(SignalV2(r.id, "rules", r.fact, severity = r.severity, span = d.span))
+                continue
+            }
             val spans = ArrayList<IntRange>()
             var ok = true
             for (p in r.all) { val m = p.find(t); if (m == null) { ok = false; break }; spans.add(m.range) }

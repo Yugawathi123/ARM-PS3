@@ -23,7 +23,10 @@ BRANDS = ROOT / "shared" / "brands" / "brand_list.csv"
 
 PROMPT_VERSION = "2.3.0"   # 2.x guided JSON; 2.2 headline + actions prompt; 2.3 headline start forced by verdict
 MAX_CARDS = 6
-DEADLINE_MS = 8000                      # arch: 8 s soft deadline for the Llama explanation
+# Llama runs AFTER the verdict (the template is on screen at once) and replaces the headline when it is ready.
+# The architecture's 8 s could not be met on a mid-range phone: Phase 7 measured 54-77 s per explanation on an
+# OPPO CPH2553 (MT6833), so the budget is 120 s (user decision at CHECKPOINT 7, option 1a).
+DEADLINE_MS = 120_000
 LIMITS = {"headline": 100, "reason": 220, "reasons": 3, "actions": 4, "total": 700}
 ASSISTANT_PREFIX = '{"headline": "'     # the answer is forced to start as our JSON object
 

@@ -62,12 +62,12 @@ The golden suite needs ≥ 300 cases, ≥ 150 of them benign, and runs on every 
 - Validator (`core/explain_v2.py`, Kotlin `threat/v2/llm/ExplainV2.kt`, same decisions on every parity fixture):
   strict JSON (Python `json.loads` rules), exact keys and types, lengths, signal/action ids allowed for this
   verdict, every number/domain/brand must appear in the prompt, topic words (OTP, KYC, loan…) must appear in the
-  signal facts (grounding), no verdict-contradicting wording, 8 s deadline.
+  signal facts (grounding), no verdict-contradicting wording, 120 s budget (was 8 s; changed at CHECKPOINT 7 after the phone measured 54–77 s).
 - The headline's start is forced by verdict ("This is very likely a scam" / "This could be a scam"), so it can't
   soften or contradict the verdict; Llama finishes the sentence.
   Any failure → the template stays.
 - Android (`LlmEngineV2.kt`): lazy load on first use, released on `onTrimMemory(≥ RUNNING_LOW)` / `onLowMemory`,
-  8 s deadline via `stop()`. ExecuTorch 1.4.0's `LlmModule` has generate/stop/resetContext only, so guided generation
+  120 s budget via `stop()`, running after the verdict is shown. ExecuTorch 1.4.0's `LlmModule` has generate/stop/resetContext only, so guided generation
   is two calls on the full prompt (measured on PC with `eval_llama.py --android-flow`). KV-cache reuse between calls:
   Phase 6, after checking on a phone.
 - Action Catalog (`shared/llm/action_catalog.yaml`, fixed text + links): don't click, never share OTP, delete,
@@ -88,6 +88,9 @@ template}, `latency_ms`, and bundle versions. No `aggregate_risk_score`.
 | High (8 GB+) | < 100 ms | < 4 s | < 1.8 GB |
 | Mid (6 GB) | < 150 ms | < 8 s | < 1.6 GB |
 | Low (4 GB) | < 250 ms | on demand | < 1.4 GB |
+
+Measured (Phase 7, OPPO CPH2553, MT6833, 8 GB): verdict p95 24 ms; Llama explanation 54–77 s (target not met, so
+Llama now runs after the verdict with a 120 s budget); peak RAM 1.17 GB with Llama. See docs/EVALUATION.md §6.
 
 ## Where each part lives, and its status
 

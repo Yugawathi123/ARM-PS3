@@ -94,6 +94,9 @@ class AppContainer(private val ctx: Context) {
         return LlmEngineV2(m.absolutePath, t.absolutePath, explain).also { llm = it }
     }
 
+    /** The Llama engine only if it was already created (never loads the model). */
+    fun llmIfLoaded(): LlmEngineV2? = llm
+
     /** Forwards memory warnings to the Llama engine (it frees its ~1 GB on TRIM_MEMORY_RUNNING_LOW and above). */
     val llmCallbacks = object : android.content.ComponentCallbacks2 {
         override fun onTrimMemory(level: Int) { llm?.onTrimMemory(level) }

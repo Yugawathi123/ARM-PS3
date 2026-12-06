@@ -25,7 +25,8 @@ data class LlmExplanation(val status: String, val text: Explanation, val error: 
  * - Lazy: the 0.8 GB model is loaded on the first explain(), never at app start.
  * - Released on onTrimMemory(RUNNING_LOW and above, incl. UI_HIDDEN) and onLowMemory; loaded again when next needed.
  *   Register with context.registerComponentCallbacks(engine).
- * - 8 s soft deadline (from llm_config.json) over the whole explanation; past it the template is shown.
+ * - Runs after the verdict, with the budget from llm_config.json (120 s: Phase 7 measured 54-77 s on a mid-range
+ *   phone); past it the template stays. cancel() stops a running explanation (new check, back to Check screen).
  * - Guided JSON: the app writes the JSON structure, the model only writes the headline and the action ids.
  *   ExecuTorch 1.4.0's LlmModule offers generate / stop / resetContext, so this is two calls, each on the full
  *   prompt (same as ml/llm/llama_pte.py generate_two_call, which ml/llm/eval_llama.py --android-flow measures):
@@ -55,6 +56,7 @@ class LlmEngineV2(
     private val lock = Mutex()
     @Volatile private var module: LlmModule? = null
     private val busy = AtomicBoolean(false)
+    private val cancelRequested = AtomicBoolean(false)
     private val releasePending = AtomicBoolean(false)
     @Volatile var lastLoadMs = 0L
         private set
@@ -73,6 +75,11 @@ class LlmEngineV2(
         lastLoadMs = System.currentTimeMillis() - t0
         module = m
         return m
+    }
+
+    /** Stops the explanation that is running now, if any (the template stays). The model stays loaded. */
+    fun cancel() {
+        if (busy.get()) { cancelRequested.set(true); module?.stop() }
     }
 
     /** Frees the model's memory. Safe to call at any time: during a generation it stops it and frees afterwards. */
@@ -103,12 +110,15 @@ class LlmEngineV2(
             val deadlineAt = t0 + deadlineMs
             firstTokenAt = 0L
             stats.clear()
+            cancelRequested.set(false)
             busy.set(true)
             try {
                 val m = ensureLoaded()
                 val prompt = x.chatPrompt(ev)
                 val (tail, s1) = run(m, prompt, HEADLINE_STOP, deadlineAt)
                 val headline = x.headlineStart(ev) + tail          // the prompt already ends with the forced start
+                if (s1 == "cancelled" || cancelRequested.get())
+                    return@withLock LlmExplanation("cancelled", x.template(ev), null, System.currentTimeMillis() - t0, null)
                 val completion = if (s1 != "deadline") {        // same as generate_two_call: continue even after eos
                     val (acts, _) = run(m, prompt + ExplainV2.safeForPrompt(tail) + NO_REASONS, ACTIONS_STOP, deadlineAt)
                     assemble(headline, acts)
@@ -134,6 +144,7 @@ class LlmEngineV2(
     private fun run(m: LlmModule, prompt: String, stopChars: String, deadlineAt: Long): Pair<String, String> {
         val left = deadlineAt - System.currentTimeMillis()
         if (left <= 0) return "" to "deadline"
+        if (cancelRequested.get()) return "" to "cancelled"
         val sb = StringBuilder()
         var cut = -1
         val cb = object : LlmCallback {
@@ -157,6 +168,7 @@ class LlmEngineV2(
             timer.cancel()
         }
         return when {
+            cancelRequested.get() -> sb.toString() to "cancelled"
             cut >= 0 -> sb.substring(0, cut) to "stop_char"
             timedOut.get() -> sb.toString() to "deadline"
             else -> sb.toString() to "eos"

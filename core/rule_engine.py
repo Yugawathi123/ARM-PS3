@@ -11,6 +11,7 @@ from pathlib import Path
 
 import yaml
 
+from core.deobfuscate import deobfuscate
 from core.normalizer import normalize, extract_urls
 from core.url import normalize as urlnorm, lists, brands
 from core.url.bloom import lookup as bloom_lookup
@@ -39,6 +40,7 @@ class MessageRule:
     none: list = field(default_factory=list)
     link: str | None = None
     tests: dict = field(default_factory=dict)
+    computed: str | None = None     # "disguised_text": decided by core/deobfuscate.py, not by a regex
 
 
 def _expand(pattern, frags, depth=0):
@@ -82,7 +84,8 @@ class RuleEngine:
                 all=[_compile(p, frags) for p in r.get("all", [])],
                 any=[_compile(p, frags) for p in r.get("any", [])],
                 none=[_compile(p, frags) for p in r.get("none", [])],
-                link=r.get("link"), tests=r.get("tests", {})))
+                link=r.get("link"), tests=r.get("tests", {}), computed=r.get("computed")))
+            assert r.get("computed") in (None, "disguised_text"), r["id"]
         self.url_checks = {c["id"]: c for c in u["checks"]}
         for c in u["checks"]:
             assert c["severity"] in SEVERITIES, c["id"]
@@ -101,7 +104,8 @@ class RuleEngine:
     def message_signals(self, text, links=None):
         text = normalize(text)
         links = extract_links(text) if links is None else links
-        t = self.blank_negations(text)
+        d = deobfuscate(text)             # same length: spans in d.clean are spans in text
+        t = self.blank_negations(d.clean)
         has_link = bool(links)
         has_unofficial = any(not l.official for l in links)
         out = []
@@ -109,6 +113,11 @@ class RuleEngine:
             if r.link == "any" and not has_link:
                 continue
             if r.link == "unofficial" and not has_unofficial:
+                continue
+            if r.computed == "disguised_text":
+                if d.homoglyph_words >= 1 or d.leet_words >= 3:
+                    out.append({"id": r.id, "detector": "rules", "severity": r.severity, "fact": r.fact,
+                                "span": d.span, "url": None})
                 continue
             spans = []
             ok = True

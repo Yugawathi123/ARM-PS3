@@ -177,7 +177,7 @@ class EngineV2(
 
     private fun messageMl(text: String): Opt {
         val m = messageModel()
-        val r = m.score(text)
+        val r = m.score(rules.deob.run(text).clean)    // the model reads the de-disguised text; highlights the original
         if (r.band == "none") return Opt(null)
         return Opt(SignalV2("ml.message", m.name, mlCfg.getJSONObject("message").getString("fact"),
             modelVersion = m.version, calibratedScore = round4(r.score), calibrationEce = m.ece, band = r.band,
