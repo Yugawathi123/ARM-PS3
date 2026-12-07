@@ -1,4 +1,4 @@
-"""Builds android/app/src/main/assets/learn.json for the Learn tab (scam types, daily tips, "Spot the scam" quiz).
+"""Builds shared/learn/learn.json for the Learn tab (scam types, daily tips, "Spot the scam" quiz).
 
 Quiz questions are the hand-written golden cases (shared/golden/golden_cases.jsonl, origin "handwritten"): they are
 examples written for testing, not real messages, and the app says so. Edge cases (empty input etc.) are skipped.
@@ -11,7 +11,7 @@ import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "android/app/src/main/assets/learn.json"
+OUT = ROOT / "shared/learn/learn.json"   # copied into the app by scripts/copy_assets_to_android.sh
 
 WHY = {
     # scams

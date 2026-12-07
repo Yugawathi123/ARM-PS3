@@ -18,10 +18,11 @@ for f in "${SHIP[@]}"; do [[ -f $SRC/$f ]] || { echo "missing $SRC/$f - run scri
 # engine (v1: sms_model.bin, url_model.json, ...) are not shipped by accident. Their sources stay in artifacts/.
 for f in "$APP"/*; do
   b=$(basename "$f"); keep=0
-  for s in "${SHIP[@]}" ASSET_MANIFEST.json; do [[ $b == "$s" ]] && keep=1; done
+  for s in "${SHIP[@]}" ASSET_MANIFEST.json learn.json; do [[ $b == "$s" ]] && keep=1; done
   [[ $keep == 1 ]] || { echo "removing stale app asset $b (source kept in $SRC)"; rm -f "$f"; }
 done
 for f in "${SHIP[@]}"; do cp "$SRC/$f" "$APP/"; cp "$SRC/$f" "$TESTDIR/"; done
+cp shared/learn/learn.json "$APP/"          # Learn tab content (UI only; built by ml/ui/make_learn_assets.py)
 for f in "${GOLD[@]}"; do [[ -f $SRC/$f ]] && cp "$SRC/$f" "$TESTDIR/"; done
 for f in "${PARITY[@]}"; do [[ -f $f ]] && cp "$f" "$TESTDIR/"; done
 # on-phone tests (app/src/androidTest: .pte vs Python, engine verdicts, Llama) read their fixtures from the test APK
