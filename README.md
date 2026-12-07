@@ -11,6 +11,17 @@ The app has **no internet permission**. Nothing you check leaves the phone.
 
 Built for the Arm AI challenge (problem statement 3). Project codename: YUGA.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="200" alt="Home: shield, Check a message or link button, stats and today's tip">
+  <img src="docs/screenshots/result.png" width="200" alt="Result: risk gauge pointing to High risk, and why">
+  <img src="docs/screenshots/learn.png" width="200" alt="Learn: scam-type cards and the Spot the scam quiz">
+  <img src="docs/screenshots/history.png" width="200" alt="History: checks grouped by day with verdict filters">
+</p>
+<p align="center"><sub>Home · Result (a fake SBI KYC message) · Learn · History. Taken on an OPPO CPH2553. The second
+History entry is blurred because it is a real bank SMS.</sub></p>
+
 ## What it does
 
 | | |
