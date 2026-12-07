@@ -1,4 +1,8 @@
-# Expose: on-device scam message and fake-link checker (YUGA)
+<p align="center"><img src="docs/brand/expose_logo_200.png" width="140" alt="Expose logo: a shield with a hat-wearing scammer and a magnifying glass"></p>
+
+<h1 align="center">Expose</h1>
+<p align="center"><b>On-device scam message and fake-link checker for Android</b><br>
+Rules + char-CNNs + Llama 3.2 1B on ExecuTorch · no internet permission · project codename YUGA</p>
 
 Expose is an Android app that tells you whether an SMS or a link looks like a scam, and shows **why**. All of it
 runs on the phone:
