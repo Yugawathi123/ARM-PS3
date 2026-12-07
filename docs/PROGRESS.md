@@ -260,4 +260,25 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   not expose: would mean driving the .pte through `Module` + a Kotlin tokenizer); (3) keep template-only on phones
   below a measured speed. Acceptance item "validated Llama explanation appears in the UI" is NOT met on this phone.
 
-## Next: your decisions at CHECKPOINT 7 (see HANDOFF)
+### Phase 7b: your CHECKPOINT 7 decisions, done (2026-12-05 to 12-07) → Phase 7 COMPLETE
+- **1a Llama after the verdict:** budget 8 s → 120 s (Python and Kotlin validator, llm_config.json); verdict and
+  template appear at once; the screen stops waiting at budget + 5 s even if the native call cannot be interrupted
+  (an 826 s run was seen while the phone was busy with other apps: ExecuTorch checks stop() only between tokens).
+  Starting a new check cancels Llama. Phone benchmark: all 5 explanations finished in 66–97 s; 1/5 validated and
+  shown, 4/5 rejected_ungrounded (headline said "OTP" without an OTP signal) → template.
+- **2 Disguised text:** `core/deobfuscate.py` + Kotlin `Deob` (look-alike letters, leetspeak; same length, spans
+  stay valid); new medium rule `msg.disguised_text`; `msg.ai_instruction` 2 → 5 wordings. Disguised golden scams
+  74/74 (were 36 and 33). Real held-out results unchanged (FPR 0.54%, recall 98.75%). Disguised benign messages
+  are now warned about on purpose.
+- **Bug 2:** you confirmed no warning popup on the phone.
+- **Crash found on the phone and fixed:** SIGBUS in the char-CNN after Llama loaded. Loading Llama resets
+  ExecuTorch's process-wide thread pool; .pte programs loaded earlier kept a pointer to the freed pool. Fix: one
+  lock around Llama load and char-CNN runs, char-CNNs reloaded after every Llama load. Regression test
+  `checksStillWorkAfterLlamaLoads` passes on the phone.
+- **Phone:** OnDeviceTest 5/5 (engine 4818/4818 verdicts = Python, incl. 610 disguised cases; .pte logit diff
+  4.5e-6). Benchmark: verdict warm median 16 ms (p95 42 ms messages, 27 ms URLs), cold 0.9 s; Llama load 4.6 s,
+  first token median 31 s, peak RAM 1,084 MB with Llama.
+- All acceptance criteria met for messages; NOT met (and reported): URL phishing recall 67% and 1 benign URL
+  HIGH_RISK on the time-split URL set (Phase 4 finding, an offline lexical URL check's limit).
+
+## Phase 7 complete. Every phase of the build brief is done.

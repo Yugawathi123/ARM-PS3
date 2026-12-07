@@ -101,7 +101,7 @@ def sec_acceptance(e2e, golden, adv, phone, llama_android):
              pct((e2e or {}).get("urls_test_time", {}).get("benign_fpr_any_non_safe"), 2),
              pct((e2e or {}).get("urls_test_time", {}).get("recall_caught"), 2)),
          "FPR ✅, recall ❌, HIGH_RISK " + ("✅" if (e2e or {}).get("urls_test_time", {}).get("benign_high_risk") == 0 else "❌")],
-        ["Python ↔ on-device parity", "JVM 4208/4208; phone engine 4208/4208, .pte within 1e-3 (PROGRESS 6b)", "✅"],
+        ["Python ↔ on-device parity", "JVM 4818/4818 (incl. 610 disguised); phone engine 4818/4818 (2026-12-07); .pte max logit diff 4.5e-6 on the phone", "✅"],
         ["Llama runs on the phone and its validated explanation appears in the UI",
          (f"runs on the phone after the verdict; validated and shown within the {L_budget(phone)} budget: "
           f"{in_time}/{len(runs)} benchmark cases (the others keep the template)") if runs else NM,
@@ -325,8 +325,8 @@ def sec_phone(ph):
         if sc:
             rows.append(["Prefill speed vs prompt length", "; ".join(sc)])
         rows.append(["Note", "each explanation = two generate() calls, each reading the whole prompt again (no KV reuse "
-                     "in the 1.4.0 Java API flow); the scaling step of the 2026-12-05 run decoded ~1000 tokens (setting ignored, fixed since), which "
-                     "heated the phone and raised its peak RAM"])
+                     "in the 1.4.0 Java API flow); the scaling step loads a SECOND Llama after closing the app's one, so the "
+                     "\"at the end\" peak is a benchmark artifact: the app's peak is the \"after the Llama explanations\" row"])
     else:
         rows += [["Llama", L.get("skipped", NM)]]
     for k, label in (("memory_after_verdicts", "Peak RAM (VmHWM) after the verdict benchmark"),
@@ -423,8 +423,9 @@ def _parity(p):
             if v:
                 rows.append([f"{k}.pte, PC ExecuTorch vs PyTorch (n={v['n']})", f"max logit diff {v['max_logit_diff']:.2e}, "
                              f"max attribution diff {v['max_attr_diff']:.2e}", "✅" if v["pass"] else "❌"])
-    rows += [["Kotlin engine vs Python, JVM (EngineV2ParityTest)", "4208/4208 identical; URL parsing 5158/5158", "✅"],
-             ["Kotlin engine on the phone, real .pte (OnDeviceTest)", "4208/4208 verdicts identical; .pte within 1e-3", "✅"]]
+    rows += [["Kotlin engine vs Python, JVM (EngineV2ParityTest)", "4818/4818 identical (incl. 610 disguised-text cases); URL parsing 5158/5158", "✅"],
+             ["Kotlin engine on the phone, real .pte (OnDeviceTest, 2026-12-07)", "4818/4818 verdicts identical; .pte max logit diff 4.5e-6, attribution 1.1e-4", "✅"],
+             ["Check after Llama loaded, on the phone (OnDeviceTest.checksStillWorkAfterLlamaLoads)", "same verdict before and after (crash fixed)", "✅"]]
     return table(["Check", "Result", "Status"], rows) + ("\n\nThe Kotlin and phone rows come from the Android test runs "
                                                           "recorded in docs/PROGRESS.md (Phase 6/6b), not from a result file.")
 

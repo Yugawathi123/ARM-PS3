@@ -8,6 +8,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import threat.v2.EvidenceV2
@@ -81,9 +83,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val llm = c.llm() ?: return
         result = result?.copy(llmRunning = true)
         llmJob = viewModelScope.launch {
-            val r = llm.explain(le)
+            // The budget must hold on screen even when the native call cannot be interrupted (ExecuTorch checks
+            // stop() only between tokens, not while reading the prompt; Phase 7 saw an 826 s run on a busy phone).
+            // So the screen waits at most budget + 5 s; Llama is told to stop and finishes in the background.
+            val work = viewModelScope.async(Dispatchers.Default) { llm.explain(le) }
+            val r = withTimeoutOrNull(c.explain.deadlineMs + 5_000) { work.await() }
+                ?: run { llm.cancel(); null }
             val cur = result ?: return@launch
             if (cur.ev.eventId != ev.eventId) return@launch       // a newer check replaced this one
+            if (r == null) { result = cur.copy(status = "timeout", llmRunning = false); return@launch }
             result = cur.copy(shown = r.text, status = r.status, llmRunning = false, llmMs = r.elapsedMs)
             cur.historyId?.let { id -> withContext(Dispatchers.IO) { runCatching { c.history.updateExplanation(id, r.text, r.status) } } }
             refreshLlamaStatus()
