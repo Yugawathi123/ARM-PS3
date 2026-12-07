@@ -14,8 +14,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import threat.v2.EvidenceV2
 import threat.v2.llm.Explanation
+import yuga.app.ui.LearnContent
+import yuga.app.ui.ThemeMode
 
-enum class Tab { Check, History, Settings }
+enum class Tab { Home, Learn, History, Settings }
 
 /**
  * What the Result screen shows. The template explanation is ready at once; for HIGH_RISK / SUSPICIOUS the
@@ -33,7 +35,9 @@ data class ResultState(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as YugaApp).container
 
-    var tab by mutableStateOf(Tab.Check)
+    var tab by mutableStateOf(Tab.Home)
+    /** Home shows the text box (true) or the hero (false). */
+    var composing by mutableStateOf(false)
     var input by mutableStateOf("")
     var checking by mutableStateOf(false)
         private set
@@ -52,12 +56,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var lastCheckMs by mutableStateOf<Double?>(null)
         private set
+    var themeMode by mutableStateOf(runCatching { ThemeMode.valueOf(c.prefs.getString("theme", "System")!!) }.getOrDefault(ThemeMode.System))
+        private set
+    var textScale by mutableStateOf(c.prefs.getFloat("text_scale", 1f))
+        private set
+    var onboarded by mutableStateOf(c.prefs.getBoolean("onboarded", false))
+        private set
+    var quizBest by mutableStateOf(c.prefs.getInt("quiz_best", 0))
+        private set
+
+    /** Learn tab content (bundled asset, no network). */
+    val learn: LearnContent by lazy { LearnContent.parse(getApplication<Application>().assets.open("learn.json").use { String(it.readBytes()) }) }
 
     private var llmJob: Job? = null
 
     init {
         refreshLlamaStatus()
         viewModelScope.launch(Dispatchers.Default) { runCatching { c.engine } }   // load rules/lists in the background
+        loadHistory()                                                              // Home's stats and recent checks
     }
 
     fun check(text: String = input, source: String = "paste") {
@@ -73,6 +89,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } else null
             result = ResultState(ev, ev.template, "template", historyId = id)
             checking = false
+            if (id != null) loadHistory()
             maybeExplain(ev)
         }
     }
@@ -101,7 +118,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Cancelling the coroutine alone would not stop the native generate() call: stop Llama too. */
     private fun stopExplaining() { llmJob?.cancel(); c.llmIfLoaded()?.cancel() }
 
-    fun newCheck() { stopExplaining(); result = null; input = "" }
+    fun newCheck() { stopExplaining(); result = null; input = ""; composing = false }
 
     override fun onCleared() { stopExplaining() }
 
@@ -111,6 +128,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteHistory(id: Long) = viewModelScope.launch { withContext(Dispatchers.IO) { c.history.delete(id) }; loadHistory() }
     fun clearHistory() = viewModelScope.launch { withContext(Dispatchers.IO) { c.history.clear() }; loadHistory() }
+
+    fun setTheme(m: ThemeMode) { themeMode = m; c.prefs.edit().putString("theme", m.name).apply() }
+    fun setTextSize(s: Float) { textScale = s; c.prefs.edit().putFloat("text_scale", s).apply() }
+    fun replayOnboarding() { onboarded = false }
+    fun finishOnboarding() { onboarded = true; c.prefs.edit().putBoolean("onboarded", true).apply() }
+    fun recordQuiz(score: Int) { if (score > quizBest) { quizBest = score; c.prefs.edit().putInt("quiz_best", score).apply() } }
+
+    /** Removes a check from the list at once; [deleteHistory] makes it final (after the Undo snackbar). */
+    fun hideHistory(id: Long) { history = history.filter { it.id != id } }
 
     fun toggleHighContrast(on: Boolean) { highContrast = on; c.prefs.edit().putBoolean("high_contrast", on).apply() }
     fun toggleLlama(on: Boolean) { llamaEnabled = on; c.prefs.edit().putBoolean("llama", on).apply(); if (!on) c.llm()?.release(); refreshLlamaStatus() }

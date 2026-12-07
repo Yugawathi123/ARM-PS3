@@ -282,3 +282,17 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   HIGH_RISK on the time-split URL set (Phase 4 finding, an offline lexical URL check's limit).
 
 ## Phase 7 complete. Every phase of the build brief is done.
+
+## UI redesign (branch ui-redesign, 2026-12-07)
+- Design: approved palette (dark-first indigo→teal, light theme, high contrast), system font, Compose-drawn icons and
+  animations (no Lottie, no icon library). Every verdict = icon + word + colour. "Remove animations" respected.
+- Screens: onboarding (3 pages), Home (shield hero, clipboard chip, stats, tip, recent checks), scanning (only while
+  the real check runs), Result (risk gauge with no percentage, haptics on High risk, tappable marked words, link split
+  with circled look-alike letters, typing Llama headline + chip, swipeable action cards, technical details), Learn
+  (5 scam types, swipe quiz from 186 hand-written test examples), History (day groups, filters, search, swipe-delete
+  + Undo), Settings (theme, high contrast, text size with preview, privacy, versions).
+- No change to detectors, rules, policy or validator (git diff of threat/, core/, shared/ is empty).
+- Release APK 17.11 MB → 17.37 MB (+262 KB; limit was 5 MB).
+- Tests: JVM 20/20 (incl. 4818/4818 parity, 5 new UI model tests). Phone: OnDeviceTest 5/5; new UiAccessibilityTest
+  6/6 (48 dp targets, labels, verdict words) on 4 of its last 5 runs; the other run failed in the quiz test, cause
+  not captured. Contrast of every new colour pair measured >= 4.5:1.
